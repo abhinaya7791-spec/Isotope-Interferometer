@@ -1,136 +1,180 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050914">
+<main class="main-container">
 
-    <title>ISOTOPE INTERFEROMETER</title>
+    <section class="hero-section">
 
-    <link rel="stylesheet" href="style.css">
-</head>
+        <div class="classification">
+            <span></span>
+            CLASSIFIED RESEARCH PROGRAM
+        </div>
 
-<body>
+        <h2>
+            CONTROL<br>
+            THE <span>UNSTABLE.</span>
+        </h2>
 
-    <div id="app">
+        <p>
+            Operate advanced isotope interferometer systems.
+            Manipulate wave interference, stabilize particle
+            streams and prevent critical reactor failure.
+        </p>
 
-        <header class="topbar">
+        <div class="hero-buttons">
 
-            <div class="brand">
-                <div class="brand-symbol">Ω</div>
+            <button id="startButton">
+                INITIALIZE MISSION <span>↗</span>
+            </button>
 
-                <div class="brand-text">
-                    <h1>ISOTOPE <span>INTERFEROMETER</span></h1>
-                    <p>DEEP SPACE RESEARCH DIVISION</p>
-                </div>
+            <button id="briefingButton">
+                MISSION BRIEFING
+            </button>
+
+        </div>
+
+        <div class="mission-details">
+
+            <div>
+                <small>MISSION CODE</small>
+                <strong>G0692-IX</strong>
             </div>
 
-            <div class="system-indicator">
-                <span class="indicator-dot"></span>
-                SYSTEM ONLINE
+            <div>
+                <small>LOCATION</small>
+                <strong>CYCLotron-07</strong>
             </div>
 
-        </header>
+            <div>
+                <small>THREAT LEVEL</small>
+                <strong class="threat">MODERATE</strong>
+            </div>
 
-        <main class="main-container">
+        </div>
 
-            <section class="hero-section">
+    </section>
 
-                <div class="classification">
-                    <span></span>
-                    CLASSIFIED RESEARCH PROGRAM
-                </div>
+    <section class="reactor-section">
 
-                <h2>
-                    CONTROL<br>
-                    THE <span>UNSTABLE.</span>
-                </h2>
+        <div class="reactor-heading">
+            <span>REACTOR CORE / 01</span>
+            <span class="live">LIVE MONITOR</span>
+        </div>
 
-                <p>
-                    Operate advanced isotope interferometer systems.
-                    Manipulate wave interference, stabilize particle
-                    streams and prevent critical reactor failure.
-                </p>
+        <div class="reactor-display">
 
-                <div class="hero-buttons">
+            <div class="reactor-ring ring-one"></div>
+            <div class="reactor-ring ring-two"></div>
+            <div class="reactor-ring ring-three"></div>
 
-                    <button id="startButton">
-                        INITIALIZE MISSION <span>↗</span>
-                    </button>
+            <div class="reactor-core">
+                <div class="core-light">Ω</div>
+            </div>
 
-                    <button id="briefingButton">
-                        MISSION BRIEFING
-                    </button>
+        </div>
 
-                </div>
+        <div class="reactor-readings">
 
-                <div class="mission-details">
+            <div>
+                <small>CORE STATUS</small>
+                <strong>STANDBY</strong>
+            </div>
 
-                    <div>
-                        <small>MISSION CODE</small>
-                        <strong>G0692-IX</strong>
-                    </div>
+            <div>
+                <small>ENERGY OUTPUT</small>
+                <strong>00.00 GW</strong>
+            </div>
 
-                    <div>
-                        <small>LOCATION</small>
-                        <strong>CYCLotron-07</strong>
-                    </div>
+        </div>
 
-                    <div>
-                        <small>THREAT LEVEL</small>
-                        <strong class="threat">MODERATE</strong>
-                    </div>
+    </section>
 
-                </div>
+</main>
 
-            </section>
+<!-- LEVEL SELECTION SCREEN -->
 
-            <section class="reactor-section">
+<section id="levelSelectScreen" class="level-select-screen hidden">
 
-                <div class="reactor-heading">
-                    <span>REACTOR CORE / 01</span>
-                    <span class="live">LIVE MONITOR</span>
-                </div>
+    <div class="level-header">
 
-                <div class="reactor-display">
+        <div>
+            <span class="section-label">MISSION CONTROL / G0692</span>
+            <h2>SELECT YOUR <span>MISSION</span></h2>
+            <p>Choose an interferometer research operation.</p>
+        </div>
 
-                    <div class="reactor-ring ring-one"></div>
-                    <div class="reactor-ring ring-two"></div>
-                    <div class="reactor-ring ring-three"></div>
-
-                    <div class="reactor-core">
-                        <div class="core-light">Ω</div>
-                    </div>
-
-                </div>
-
-                <div class="reactor-readings">
-
-                    <div>
-                        <small>CORE STATUS</small>
-                        <strong>STANDBY</strong>
-                    </div>
-
-                    <div>
-                        <small>ENERGY OUTPUT</small>
-                        <strong>00.00 GW</strong>
-                    </div>
-
-                </div>
-
-            </section>
-
-        </main>
-
-        <footer>
-            <span>ISOTOPE RESEARCH INITIATIVE</span>
-            <span>ALL SYSTEMS NOMINAL · 2026</span>
-        </footer>
+        <button id="backToMenuButton" class="back-button">
+            ← MAIN MENU
+        </button>
 
     </div>
 
-    <script src="script.js"></script>
+    <div class="level-grid">
 
-</body>
-</html>
+        <article class="level-card level-one">
+
+            <div class="level-art">
+                <span class="level-number">01</span>
+                <span class="level-status">AVAILABLE</span>
+                <div class="level-orb">Ω</div>
+            </div>
+
+            <div class="level-content">
+
+                <span class="level-category">CALIBRATION PROTOCOL</span>
+
+                <h3>CALIBRATION CHAMBER</h3>
+
+                <p>
+                    Master basic interferometer alignment.
+                    Learn to cancel destructive ripples
+                    inside controlled cyclotron channels.
+                </p>
+
+                <div class="level-stats">
+                    <span>DIFFICULTY <strong>EASY</strong></span>
+                    <span>ENVIRONMENT <strong>STABLE</strong></span>
+                </div>
+
+                <button class="level-play-button" data-level="1">
+                    ENTER CHAMBER ↗
+                </button>
+
+            </div>
+
+        </article>
+
+        <article class="level-card level-two locked">
+
+            <div class="level-art">
+                <span class="level-number">02</span>
+                <span class="level-status">LOCKED</span>
+                <div class="level-orb">Ψ</div>
+            </div>
+
+            <div class="level-content">
+
+                <span class="level-category">CRITICAL DECAY PROTOCOL</span>
+
+                <h3>CRITICAL DECAY</h3>
+
+                <p>
+                    Control moving particle trails and
+                    stabilize multiple interference
+                    channels under critical pressure.
+                </p>
+
+                <div class="level-stats">
+                    <span>DIFFICULTY <strong>MEDIUM</strong></span>
+                    <span>ENVIRONMENT <strong>UNSTABLE</strong></span>
+                </div>
+
+                <button class="level-play-button" disabled>
+                    COMPLETE LEVEL 01 FIRST
+                </button>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>

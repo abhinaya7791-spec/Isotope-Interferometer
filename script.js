@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* ==========================================
@@ -7,11 +6,9 @@
 ========================================== */
 
 const Game = {
-
     config: {
         title: "ISOTOPE INTERFEROMETER",
-        projectCode: "G0692-IX",
-        version: "1.0.0",
+        missionCode: "G0692-IX",
         totalLevels: 2
     },
 
@@ -19,9 +16,7 @@ const Game = {
         currentScreen: "menu",
         currentLevel: 0,
         isRunning: false,
-        isPaused: false,
-        score: 0,
-        elapsedTime: 0
+        completedLevels: []
     },
 
     elements: {},
@@ -30,157 +25,185 @@ const Game = {
         this.cacheElements();
         this.bindEvents();
         this.initializeSystem();
-
-        console.log(
-            "%c ISOTOPE INTERFEROMETER ",
-            "background:#50eaff;color:#050914;font-size:16px;font-weight:bold;padding:8px"
-        );
-
-        console.log("Game engine initialized successfully.");
     },
 
     cacheElements() {
         this.elements = {
             startButton: document.getElementById("startButton"),
             briefingButton: document.getElementById("briefingButton"),
-            systemIndicator: document.querySelector(".system-indicator"),
+
+            mainContainer: document.querySelector(".main-container"),
             heroSection: document.querySelector(".hero-section"),
-            reactorSection: document.querySelector(".reactor-section")
+            reactorSection: document.querySelector(".reactor-section"),
+
+            levelSelectScreen: document.getElementById("levelSelectScreen"),
+            backToMenuButton: document.getElementById("backToMenuButton"),
+
+            levelPlayButtons: document.querySelectorAll(".level-play-button"),
+
+            systemIndicator: document.querySelector(".system-indicator")
         };
     },
 
     bindEvents() {
+        const elements = this.elements;
 
-        this.elements.startButton.addEventListener(
-            "click",
-            () => this.startMission()
-        );
+        if (elements.startButton) {
+            elements.startButton.addEventListener("click", () => {
+                this.startMission();
+            });
+        }
 
-        this.elements.briefingButton.addEventListener(
-            "click",
-            () => this.showBriefing()
-        );
+        if (elements.briefingButton) {
+            elements.briefingButton.addEventListener("click", () => {
+                this.showBriefing();
+            });
+        }
+
+        if (elements.backToMenuButton) {
+            elements.backToMenuButton.addEventListener("click", () => {
+                this.returnToMenu();
+            });
+        }
+
+        elements.levelPlayButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                const level = Number(button.dataset.level || 1);
+                this.selectLevel(level);
+            });
+        });
 
         document.addEventListener("keydown", (event) => {
             this.handleKeyboard(event);
         });
-
     },
 
     initializeSystem() {
         this.state.currentScreen = "menu";
         this.state.isRunning = false;
 
+        if (this.elements.mainContainer) {
+            this.elements.mainContainer.classList.remove("hidden");
+        }
+
+        if (this.elements.levelSelectScreen) {
+            this.elements.levelSelectScreen.classList.add("hidden");
+        }
+
         this.updateSystemStatus("SYSTEM ONLINE");
 
-        console.log("Reactor systems: STANDBY");
-        console.log("Mission systems: READY");
-    },
-
-    updateSystemStatus(message) {
-        if (this.elements.systemIndicator) {
-            this.elements.systemIndicator.innerHTML =
-                `<span class="indicator-dot"></span>${message}`;
-        }
+        console.log("ISOTOPE INTERFEROMETER initialized.");
     },
 
     startMission() {
-
-        if (this.state.isRunning) return;
-
         this.state.currentScreen = "level-select";
-        this.state.isRunning = true;
+        this.state.isRunning = false;
 
-        this.updateSystemStatus("MISSION INITIALIZING");
+        if (this.elements.mainContainer) {
+            this.elements.mainContainer.classList.add("hidden");
+        }
+
+        if (this.elements.levelSelectScreen) {
+            this.elements.levelSelectScreen.classList.remove("hidden");
+        }
+
+        this.updateSystemStatus("MISSION SELECTION ACTIVE");
+
+        this.showNotification("MISSION CONTROL INITIALIZED");
+    },
+
+    returnToMenu() {
+        this.state.currentScreen = "menu";
+        this.state.isRunning = false;
+
+        if (this.elements.mainContainer) {
+            this.elements.mainContainer.classList.remove("hidden");
+        }
+
+        if (this.elements.levelSelectScreen) {
+            this.elements.levelSelectScreen.classList.add("hidden");
+        }
+
+        this.updateSystemStatus("SYSTEM ONLINE");
+    },
+
+    selectLevel(level) {
+        if (level < 1 || level > this.config.totalLevels) {
+            return;
+        }
+
+        if (level === 2 && !this.state.completedLevels.includes(1)) {
+            this.showNotification("COMPLETE LEVEL 01 TO UNLOCK THIS CHAMBER");
+            return;
+        }
+
+        this.state.currentLevel = level;
 
         this.showNotification(
-            "MISSION SYSTEM INITIALIZED"
+            `LEVEL ${String(level).padStart(2, "0")} SELECTED`
         );
 
-        console.log("Mission initialization requested.");
+        console.log(`Selected level: ${level}`);
     },
 
     showBriefing() {
-
         const briefing = [
             "MISSION G0692-IX",
             "",
-            "You are assigned to the Cyclotron-07",
-            "isotope research facility.",
+            "LOCATION: CYCLotron-07",
             "",
-            "Your objective:",
-            "Align wave-splitters to cancel destructive",
-            "ripples inside the interferometer channels.",
+            "OBJECTIVE:",
+            "Stabilize the isotope interferometer.",
+            "Shift wave-splitters to cancel destructive ripples.",
             "",
-            "Monitor particle decay and reactor pressure.",
-            "Prevent the central gauge from reaching",
-            "its critical threshold."
+            "WARNING:",
+            "Reactor pressure must remain below the critical redline.",
+            "",
+            "Two experimental chambers are available."
         ].join("\n");
 
-        window.alert(briefing);
+        alert(briefing);
+    },
+
+    updateSystemStatus(message) {
+        if (!this.elements.systemIndicator) {
+            return;
+        }
+
+        this.elements.systemIndicator.innerHTML = `
+            <span class="indicator-dot"></span>
+            ${message}
+        `;
     },
 
     showNotification(message) {
-
-        let notification = document.getElementById(
-            "gameNotification"
-        );
+        let notification = document.getElementById("gameNotification");
 
         if (!notification) {
-
             notification = document.createElement("div");
-
             notification.id = "gameNotification";
+            notification.className = "game-notification";
 
             document.body.appendChild(notification);
-
         }
 
         notification.textContent = message;
-
-        Object.assign(notification.style, {
-            position: "fixed",
-            top: "25px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            padding: "15px 25px",
-            background: "#102a40",
-            color: "#50eaff",
-            border: "1px solid #50eaff",
-            fontFamily: "Orbitron, sans-serif",
-            fontSize: "11px",
-            letterSpacing: "1px",
-            zIndex: "1000",
-            boxShadow: "0 0 25px rgba(80,234,255,0.2)"
-        });
+        notification.classList.add("show");
 
         clearTimeout(this.notificationTimeout);
 
         this.notificationTimeout = setTimeout(() => {
-            notification.remove();
-        }, 2500);
-
+            notification.classList.remove("show");
+        }, 2600);
     },
 
     handleKeyboard(event) {
-
         if (event.key === "Escape") {
-
-            if (this.state.isRunning) {
-                console.log("Escape key detected.");
+            if (this.state.currentScreen === "level-select") {
+                this.returnToMenu();
             }
-
         }
-
-        if (event.key === "Enter" &&
-            this.state.currentScreen === "menu") {
-
-            this.startMission();
-
-        }
-
     }
-
 };
 
 document.addEventListener("DOMContentLoaded", () => {
