@@ -1,180 +1,321 @@
 
-<main class="main-container">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050914">
 
-    <section class="hero-section">
+    <title>ISOTOPE INTERFEROMETER</title>
 
-        <div class="classification">
-            <span></span>
-            CLASSIFIED RESEARCH PROGRAM
-        </div>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-        <h2>
-            CONTROL<br>
-            THE <span>UNSTABLE.</span>
-        </h2>
+<body>
 
-        <p>
-            Operate advanced isotope interferometer systems.
-            Manipulate wave interference, stabilize particle
-            streams and prevent critical reactor failure.
-        </p>
+<div id="app">
 
-        <div class="hero-buttons">
+    <!-- MAIN MENU -->
 
-            <button id="startButton">
-                INITIALIZE MISSION <span>↗</span>
-            </button>
+    <main class="main-container">
 
-            <button id="briefingButton">
-                MISSION BRIEFING
-            </button>
+        <section class="hero-section">
 
-        </div>
-
-        <div class="mission-details">
-
-            <div>
-                <small>MISSION CODE</small>
-                <strong>G0692-IX</strong>
+            <div class="classification">
+                <span></span>
+                CLASSIFIED RESEARCH PROGRAM
             </div>
 
-            <div>
-                <small>LOCATION</small>
-                <strong>CYCLotron-07</strong>
+            <h2>
+                CONTROL<br>
+                THE <span>UNSTABLE.</span>
+            </h2>
+
+            <p>
+                Operate advanced isotope interferometer systems.
+                Manipulate wave interference, stabilize particle
+                streams and prevent critical reactor failure.
+            </p>
+
+            <div class="hero-buttons">
+
+                <button id="startButton">
+                    INITIALIZE MISSION <span>↗</span>
+                </button>
+
+                <button id="briefingButton">
+                    MISSION BRIEFING
+                </button>
+
             </div>
 
+            <div class="mission-details">
+
+                <div>
+                    <small>MISSION CODE</small>
+                    <strong>G0692-IX</strong>
+                </div>
+
+                <div>
+                    <small>LOCATION</small>
+                    <strong>CYCLotron-07</strong>
+                </div>
+
+                <div>
+                    <small>THREAT LEVEL</small>
+                    <strong class="threat">MODERATE</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="reactor-section">
+
+            <div class="reactor-heading">
+                <span>REACTOR CORE / 01</span>
+                <span class="live">LIVE MONITOR</span>
+            </div>
+
+            <div class="reactor-display">
+
+                <div class="reactor-ring ring-one"></div>
+                <div class="reactor-ring ring-two"></div>
+                <div class="reactor-ring ring-three"></div>
+
+                <div class="reactor-core">
+                    <div class="core-light">Ω</div>
+                </div>
+
+            </div>
+
+            <div class="reactor-readings">
+
+                <div>
+                    <small>CORE STATUS</small>
+                    <strong>STANDBY</strong>
+                </div>
+
+                <div>
+                    <small>ENERGY OUTPUT</small>
+                    <strong>00.00 GW</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- LEVEL SELECTION -->
+
+    <section id="levelSelectScreen" class="level-select-screen hidden">
+
+        <div class="level-header">
+
             <div>
-                <small>THREAT LEVEL</small>
-                <strong class="threat">MODERATE</strong>
+                <span class="section-label">MISSION CONTROL / G0692</span>
+                <h2>SELECT YOUR <span>MISSION</span></h2>
+                <p>Choose an interferometer research operation.</p>
+            </div>
+
+            <button id="backToMenuButton" class="back-button">
+                ← MAIN MENU
+            </button>
+
+        </div>
+
+        <div class="level-grid">
+
+            <article class="level-card level-one">
+
+                <div class="level-art">
+                    <span class="level-number">01</span>
+                    <span class="level-status">AVAILABLE</span>
+                    <div class="level-orb">Ω</div>
+                </div>
+
+                <div class="level-content">
+
+                    <span class="level-category">CALIBRATION PROTOCOL</span>
+
+                    <h3>CALIBRATION CHAMBER</h3>
+
+                    <p>
+                        Master basic interferometer alignment.
+                        Learn to cancel destructive ripples
+                        inside controlled cyclotron channels.
+                    </p>
+
+                    <div class="level-stats">
+                        <span>DIFFICULTY <strong>EASY</strong></span>
+                        <span>ENVIRONMENT <strong>STABLE</strong></span>
+                    </div>
+
+                    <button class="level-play-button" data-level="1">
+                        ENTER CHAMBER ↗
+                    </button>
+
+                </div>
+
+            </article>
+
+            <article class="level-card level-two locked">
+
+                <div class="level-art">
+                    <span class="level-number">02</span>
+                    <span class="level-status">LOCKED</span>
+                    <div class="level-orb">Ψ</div>
+                </div>
+
+                <div class="level-content">
+
+                    <span class="level-category">CRITICAL DECAY PROTOCOL</span>
+
+                    <h3>CRITICAL DECAY</h3>
+
+                    <p>
+                        Control moving particle trails and
+                        stabilize multiple interference
+                        channels under critical pressure.
+                    </p>
+
+                    <div class="level-stats">
+                        <span>DIFFICULTY <strong>MEDIUM</strong></span>
+                        <span>ENVIRONMENT <strong>UNSTABLE</strong></span>
+                    </div>
+
+                    <button class="level-play-button" data-level="2" disabled>
+                        COMPLETE LEVEL 01 FIRST
+                    </button>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LEVEL 1 GAMEPLAY -->
+
+    <section id="gameScreen" class="game-screen hidden">
+
+        <header class="game-topbar">
+
+            <div>
+                <span class="section-label">G0692 / LIVE OPERATION</span>
+                <h2>CALIBRATION <span>CHAMBER</span></h2>
+            </div>
+
+            <div class="game-controls">
+                <button id="pauseButton">Ⅱ PAUSE</button>
+                <button id="restartButton">↻ RESTART</button>
+                <button id="exitGameButton">✕ EXIT</button>
+            </div>
+
+        </header>
+
+        <div class="game-hud">
+
+            <div class="hud-panel">
+                <small>REACTOR PRESSURE</small>
+                <strong id="pressureValue">24%</strong>
+
+                <div class="gauge-track">
+                    <div id="pressureBar" class="gauge-fill"></div>
+                </div>
+            </div>
+
+            <div class="hud-panel">
+                <small>INTERFERENCE</small>
+                <strong id="interferenceValue">100%</strong>
+            </div>
+
+            <div class="hud-panel">
+                <small>MISSION TIME</small>
+                <strong id="timerValue">00:00</strong>
+            </div>
+
+            <div class="hud-panel">
+                <small>CHAMBER STATUS</small>
+                <strong id="chamberStatus">STABLE</strong>
+            </div>
+
+        </div>
+
+        <div class="chamber-layout">
+
+            <div class="chamber-heading">
+                <span>EXPERIMENTAL CONTAINMENT UNIT / 01</span>
+                <span class="live">LIVE SIMULATION</span>
+            </div>
+
+            <div class="canvas-wrapper">
+
+                <canvas id="gameCanvas" width="1000" height="520">
+                    Your browser does not support HTML5 Canvas.
+                </canvas>
+
+            </div>
+
+            <div class="chamber-instructions">
+
+                <div>
+                    <strong>OBJECTIVE</strong>
+                    <p>Align the wave-splitter to cancel destructive ripples.</p>
+                </div>
+
+                <div>
+                    <strong>CONTROLS</strong>
+                    <p>Use LEFT and RIGHT arrow keys or the controls below.</p>
+                </div>
+
+            </div>
+
+            <div class="splitter-controls">
+                <button id="moveLeftButton">← SHIFT LEFT</button>
+                <button id="moveRightButton">SHIFT RIGHT →</button>
+            </div>
+
+        </div>
+
+        <div id="gameOverlay" class="game-overlay hidden">
+
+            <div class="overlay-panel">
+
+                <span class="section-label">MISSION G0692</span>
+
+                <h2 id="overlayTitle">SIMULATION PAUSED</h2>
+
+                <p id="overlayMessage">
+                    The chamber is temporarily suspended.
+                </p>
+
+                <button id="overlayActionButton">
+                    RESUME MISSION
+                </button>
+
             </div>
 
         </div>
 
     </section>
 
-    <section class="reactor-section">
+    <!-- NOTIFICATION -->
 
-        <div class="reactor-heading">
-            <span>REACTOR CORE / 01</span>
-            <span class="live">LIVE MONITOR</span>
-        </div>
+    <div id="gameNotification" class="game-notification"></div>
 
-        <div class="reactor-display">
+    <!-- FOOTER -->
 
-            <div class="reactor-ring ring-one"></div>
-            <div class="reactor-ring ring-two"></div>
-            <div class="reactor-ring ring-three"></div>
+    <footer>
+        <span>ISOTOPE RESEARCH INITIATIVE</span>
+        <span>ALL SYSTEMS NOMINAL · 2026</span>
+    </footer>
 
-            <div class="reactor-core">
-                <div class="core-light">Ω</div>
-            </div>
+</div>
 
-        </div>
+<script src="script.js"></script>
 
-        <div class="reactor-readings">
-
-            <div>
-                <small>CORE STATUS</small>
-                <strong>STANDBY</strong>
-            </div>
-
-            <div>
-                <small>ENERGY OUTPUT</small>
-                <strong>00.00 GW</strong>
-            </div>
-
-        </div>
-
-    </section>
-
-</main>
-
-<!-- LEVEL SELECTION SCREEN -->
-
-<section id="levelSelectScreen" class="level-select-screen hidden">
-
-    <div class="level-header">
-
-        <div>
-            <span class="section-label">MISSION CONTROL / G0692</span>
-            <h2>SELECT YOUR <span>MISSION</span></h2>
-            <p>Choose an interferometer research operation.</p>
-        </div>
-
-        <button id="backToMenuButton" class="back-button">
-            ← MAIN MENU
-        </button>
-
-    </div>
-
-    <div class="level-grid">
-
-        <article class="level-card level-one">
-
-            <div class="level-art">
-                <span class="level-number">01</span>
-                <span class="level-status">AVAILABLE</span>
-                <div class="level-orb">Ω</div>
-            </div>
-
-            <div class="level-content">
-
-                <span class="level-category">CALIBRATION PROTOCOL</span>
-
-                <h3>CALIBRATION CHAMBER</h3>
-
-                <p>
-                    Master basic interferometer alignment.
-                    Learn to cancel destructive ripples
-                    inside controlled cyclotron channels.
-                </p>
-
-                <div class="level-stats">
-                    <span>DIFFICULTY <strong>EASY</strong></span>
-                    <span>ENVIRONMENT <strong>STABLE</strong></span>
-                </div>
-
-                <button class="level-play-button" data-level="1">
-                    ENTER CHAMBER ↗
-                </button>
-
-            </div>
-
-        </article>
-
-        <article class="level-card level-two locked">
-
-            <div class="level-art">
-                <span class="level-number">02</span>
-                <span class="level-status">LOCKED</span>
-                <div class="level-orb">Ψ</div>
-            </div>
-
-            <div class="level-content">
-
-                <span class="level-category">CRITICAL DECAY PROTOCOL</span>
-
-                <h3>CRITICAL DECAY</h3>
-
-                <p>
-                    Control moving particle trails and
-                    stabilize multiple interference
-                    channels under critical pressure.
-                </p>
-
-                <div class="level-stats">
-                    <span>DIFFICULTY <strong>MEDIUM</strong></span>
-                    <span>ENVIRONMENT <strong>UNSTABLE</strong></span>
-                </div>
-
-                <button class="level-play-button" disabled>
-                    COMPLETE LEVEL 01 FIRST
-                </button>
-
-            </div>
-
-        </article>
-
-    </div>
-
-</section>
+</body>
+</html>
