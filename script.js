@@ -1,203 +1,147 @@
 
 "use strict";
 
-/* ==========================================
-   ISOTOPE INTERFEROMETER
-   GAME ENGINE - G0692
-========================================== */
+/* =========================================
+   G0692 - ISOTOPE INTERFEROMETER
+   PHASE 8 - CALIBRATION PUZZLE
+========================================= */
 
 const Game = {
     canvas: null,
     ctx: null,
-    animationId: null,
-    lastFrame: 0,
-    notificationTimeout: null,
-
-    state: {
-        screen: "menu",
-        level: 1,
-        running: false,
-        paused: false,
-        completedLevels: [],
-
-        pressure: 24,
-        interference: 100,
-        elapsed: 0,
-        splitterX: 500,
-        targetX: 500,
-        particles: [],
-        wavePhase: 0,
-        lastTime: 0
-    },
 
     elements: {},
 
-    init() {
-        this.cacheElements();
-        this.bindEvents();
-        this.initializeSystem();
-
-        this.canvas = document.getElementById("gameCanvas");
-
-        if (this.canvas) {
-            this.ctx = this.canvas.getContext("2d");
-        }
-
-        this.drawMenuBackground();
+    state: {
+        running: false,
+        paused: false,
+        level: 1,
+        pressure: 15,
+        interference: 100,
+        timer: 90,
+        splitterX: 350,
+        targetX: 500,
+        lastTime: 0,
+        animationId: null,
+        completed: false
     },
 
-    cacheElements() {
+    init() {
+        this.canvas = document.getElementById("gameCanvas");
+
+        if (!this.canvas) {
+            console.error("Game canvas not found.");
+            return;
+        }
+
+        this.ctx = this.canvas.getContext("2d");
+
         const ids = [
             "startButton",
             "briefingButton",
-            "backToMenuButton",
-            "levelSelectScreen",
-            "gameScreen",
             "pauseButton",
             "restartButton",
             "exitGameButton",
-            "moveLeftButton",
-            "moveRightButton",
-            "gameOverlay",
-            "overlayTitle",
-            "overlayMessage",
-            "overlayActionButton",
             "pressureValue",
             "pressureBar",
             "interferenceValue",
             "timerValue",
-            "chamberStatus"
+            "chamberStatus",
+            "gameOverlay",
+            "overlayTitle",
+            "overlayMessage",
+            "overlayActionButton",
+            "gameNotification"
         ];
 
         ids.forEach(id => {
             this.elements[id] = document.getElementById(id);
         });
 
-        this.elements.mainContainer =
-            document.querySelector(".main-container");
-
-        this.elements.levelButtons =
-            document.querySelectorAll(".level-play-button");
+        this.bindEvents();
+        this.showScreen("main");
     },
 
     bindEvents() {
-        const e = this.elements;
-
-        e.startButton?.addEventListener("click", () => {
-            this.showLevelSelection();
+        this.elements.startButton?.addEventListener("click", () => {
+            this.showScreen("levelSelect");
         });
 
-        e.briefingButton?.addEventListener("click", () => {
-            this.showBriefing();
-        });
-
-        e.backToMenuButton?.addEventListener("click", () => {
-            this.returnToMenu();
-        });
-
-        e.levelButtons.forEach(button => {
+        document.querySelectorAll(".level-play-button").forEach(button => {
             button.addEventListener("click", () => {
                 const level = Number(button.dataset.level);
-                this.selectLevel(level);
+
+                if (!button.disabled) {
+                    this.startLevel(level);
+                }
             });
         });
 
-        e.pauseButton?.addEventListener("click", () => {
+        this.elements.pauseButton?.addEventListener("click", () => {
             this.togglePause();
         });
 
-        e.restartButton?.addEventListener("click", () => {
-            this.startLevel(1);
+        this.elements.restartButton?.addEventListener("click", () => {
+            this.startLevel(this.state.level);
         });
 
-        e.exitGameButton?.addEventListener("click", () => {
-            this.exitGame();
+        this.elements.exitGameButton?.addEventListener("click", () => {
+            this.stopLoop();
+            this.state.running = false;
+            this.hideOverlay();
+            this.showScreen("levelSelect");
         });
 
-        e.moveLeftButton?.addEventListener("click", () => {
-            this.moveSplitter(-1);
-        });
-
-        e.moveRightButton?.addEventListener("click", () => {
-            this.moveSplitter(1);
-        });
-
-        e.overlayActionButton?.addEventListener("click", () => {
-            this.handleOverlayAction();
+        this.elements.overlayActionButton?.addEventListener("click", () => {
+            if (this.state.completed) {
+                this.state.completed = false;
+                this.startLevel(2);
+            } else if (this.state.paused) {
+                this.togglePause();
+            } else {
+                this.startLevel(this.state.level);
+            }
         });
 
         document.addEventListener("keydown", event => {
-            this.handleKeyboard(event);
+            if (!this.state.running || this.state.paused) return;
+
+            if (
+                event.key === "ArrowLeft" ||
+                event.key.toLowerCase() === "a"
+            ) {
+                event.preventDefault();
+                this.moveSplitter(-1);
+            }
+
+            if (
+                event.key === "ArrowRight" ||
+                event.key.toLowerCase() === "d"
+            ) {
+                event.preventDefault();
+                this.moveSplitter(1);
+            }
         });
-    },
 
-    initializeSystem() {
-        this.state.screen = "menu";
-        this.state.running = false;
+        document.getElementById("moveLeftButton")
+            ?.addEventListener("click", () => this.moveSplitter(-1));
 
-        this.showScreen("menu");
-        this.updateSystemStatus("SYSTEM ONLINE");
-
-        console.log("ISOTOPE INTERFEROMETER ONLINE");
+        document.getElementById("moveRightButton")
+            ?.addEventListener("click", () => this.moveSplitter(1));
     },
 
     showScreen(screen) {
-        this.elements.mainContainer?.classList.toggle(
-            "hidden",
-            screen !== "menu"
-        );
+        const screens = {
+            main: document.querySelector(".main-container"),
+            levelSelect: document.getElementById("levelSelectScreen"),
+            game: document.getElementById("gameScreen")
+        };
 
-        this.elements.levelSelectScreen?.classList.toggle(
-            "hidden",
-            screen !== "levels"
-        );
-
-        this.elements.gameScreen?.classList.toggle(
-            "hidden",
-            screen !== "game"
-        );
-
-        this.state.screen = screen;
-    },
-
-    showLevelSelection() {
-        this.stopLoop();
-        this.showScreen("levels");
-        this.updateSystemStatus("MISSION SELECTION ACTIVE");
-    },
-
-    returnToMenu() {
-        this.stopLoop();
-        this.hideOverlay();
-        this.showScreen("menu");
-        this.updateSystemStatus("SYSTEM ONLINE");
-    },
-
-    showBriefing() {
-        alert(
-            "MISSION G0692-IX\n\n" +
-            "OBJECTIVE:\n" +
-            "Stabilize the isotope interferometer.\n\n" +
-            "Align wave-splitters to cancel destructive interference.\n\n" +
-            "Keep reactor pressure below critical limits."
-        );
-    },
-
-    selectLevel(level) {
-        if (level === 1) {
-            this.startLevel(1);
-            return;
-        }
-
-        if (
-            level === 2 &&
-            !this.state.completedLevels.includes(1)
-        ) {
-            this.notify("COMPLETE LEVEL 01 FIRST");
-            return;
-        }
-
-        this.notify("LEVEL NOT AVAILABLE YET");
+        Object.entries(screens).forEach(([name, element]) => {
+            if (element) {
+                element.classList.toggle("hidden", name !== screen);
+            }
+        });
     },
 
     startLevel(level) {
@@ -206,435 +150,347 @@ const Game = {
         this.state.level = level;
         this.state.running = true;
         this.state.paused = false;
+        this.state.completed = false;
 
-        this.state.pressure = 24;
+        this.state.pressure = level === 1 ? 15 : 30;
         this.state.interference = 100;
-        this.state.elapsed = 0;
-        this.state.splitterX = 500;
+        this.state.timer = level === 1 ? 90 : 75;
+
+        this.state.splitterX = 350;
         this.state.targetX = 500;
-        this.state.wavePhase = 0;
-        this.state.lastTime = 0;
 
-        this.state.particles = [];
+        this.hideOverlay();
+        this.showScreen("game");
 
-        for (let i = 0; i < 12; i++) {
-            this.state.particles.push({
-                x: 80 + Math.random() * 840,
-                y: 100 + Math.random() * 300,
-                speed: 20 + Math.random() * 35,
-                size: 2 + Math.random() * 3
-            });
+        if (this.elements.chamberStatus) {
+            this.elements.chamberStatus.textContent = "CALIBRATION REQUIRED";
         }
 
-        this.showScreen("game");
-        this.hideOverlay();
         this.updateHUD();
-        this.updateSystemStatus("CHAMBER ACTIVE");
 
-        this.lastFrame = 0;
-        this.animationId = requestAnimationFrame(
-            time => this.gameLoop(time)
-        );
+        this.state.lastTime = performance.now();
+        this.loop();
     },
 
-    gameLoop(timestamp) {
-        if (!this.state.running || this.state.paused) {
-            return;
-        }
+    moveSplitter(direction) {
+        if (!this.state.running || this.state.paused) return;
 
-        if (!this.lastFrame) {
-            this.lastFrame = timestamp;
-        }
+        this.state.splitterX += direction * 12;
 
-        const delta = Math.min(
-            (timestamp - this.lastFrame) / 1000,
-            0.05
+        this.state.splitterX = Math.max(
+            100,
+            Math.min(900, this.state.splitterX)
         );
 
-        this.lastFrame = timestamp;
-
-        this.update(delta);
-        this.render();
-
-        this.animationId = requestAnimationFrame(
-            time => this.gameLoop(time)
+        const difference = Math.abs(
+            this.state.splitterX - this.state.targetX
         );
+
+        this.state.interference = Math.min(
+            100,
+            Math.round(difference / 2)
+        );
+
+        this.updateHUD();
+    },
+
+    loop() {
+        if (!this.state.running) return;
+
+        const now = performance.now();
+        const delta = Math.min((now - this.state.lastTime) / 1000, 0.1);
+
+        this.state.lastTime = now;
+
+        if (!this.state.paused) {
+            this.update(delta);
+        }
+
+        this.draw();
+
+        if (this.state.running) {
+            this.state.animationId = requestAnimationFrame(
+                () => this.loop()
+            );
+        }
     },
 
     update(delta) {
-        const s = this.state;
-
-        s.elapsed += delta;
-        s.wavePhase += delta * 2;
-
-        const alignment = Math.abs(
-            s.splitterX - s.targetX
+        const difference = Math.abs(
+            this.state.splitterX - this.state.targetX
         );
 
-        const alignmentQuality = Math.max(
-            0,
-            1 - alignment / 260
+        this.state.interference = Math.min(
+            100,
+            Math.round(difference / 2)
         );
 
-        s.interference = Math.round(
-            alignmentQuality * 100
+        this.state.pressure += delta * (
+            0.5 + this.state.interference * 0.018
         );
 
-        if (s.interference >= 90) {
-            s.pressure -= delta * 2.5;
-        } else {
-            s.pressure += delta * (
-                1.2 + (100 - s.interference) / 70
-            );
-        }
-
-        s.pressure = Math.max(
-            0,
-            Math.min(100, s.pressure)
-        );
-
-        s.particles.forEach(particle => {
-            particle.x += particle.speed * delta;
-
-            if (particle.x > 960) {
-                particle.x = 40;
-                particle.y = 100 + Math.random() * 300;
-            }
-        });
-
-        if (s.pressure >= 100) {
-            this.endLevel(false);
-        }
-
-        if (s.elapsed >= 45) {
-            if (s.interference >= 90 && s.pressure < 75) {
-                this.endLevel(true);
-            } else {
-                this.endLevel(false);
-            }
-        }
+        this.state.timer -= delta;
 
         this.updateHUD();
+
+        if (difference <= 12) {
+            this.winLevel();
+            return;
+        }
+
+        if (this.state.pressure >= 100 || this.state.timer <= 0) {
+            this.loseLevel();
+        }
     },
 
-    render() {
-        if (!this.ctx || !this.canvas) return;
-
-        const ctx = this.ctx;
+    updateHUD() {
         const s = this.state;
 
-        const width = this.canvas.width;
-        const height = this.canvas.height;
+        if (this.elements.pressureValue) {
+            this.elements.pressureValue.textContent =
+                `${Math.round(s.pressure)}%`;
+        }
 
-        ctx.clearRect(0, 0, width, height);
+        if (this.elements.pressureBar) {
+            this.elements.pressureBar.style.width =
+                `${Math.min(100, s.pressure)}%`;
+        }
 
-        this.drawBackground(ctx, width, height);
-        this.drawChannels(ctx, width, height);
-        this.drawWave(ctx, width, height);
-        this.drawParticles(ctx);
-        this.drawSplitter(ctx, height);
-        this.drawReactor(ctx, width, height);
+        if (this.elements.interferenceValue) {
+            this.elements.interferenceValue.textContent =
+                `${Math.round(s.interference)}%`;
+        }
+
+        if (this.elements.timerValue) {
+            this.elements.timerValue.textContent =
+                `${Math.max(0, Math.ceil(s.timer))}s`;
+        }
+
+        if (this.elements.chamberStatus) {
+            this.elements.chamberStatus.textContent =
+                s.interference <= 6
+                    ? "WAVE CANCELLED"
+                    : "CALIBRATION REQUIRED";
+        }
     },
 
-    drawBackground(ctx, width, height) {
-        const gradient = ctx.createLinearGradient(
-            0, 0, 0, height
+    draw() {
+        const ctx = this.ctx;
+        const canvas = this.canvas;
+        const s = this.state;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const background = ctx.createLinearGradient(
+            0, 0, canvas.width, canvas.height
         );
 
-        gradient.addColorStop(0, "#07152b");
-        gradient.addColorStop(0.55, "#030b18");
-        gradient.addColorStop(1, "#06101d");
+        background.addColorStop(0, "#071322");
+        background.addColorStop(1, "#101d38");
 
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = "rgba(80,234,255,0.08)";
+        this.drawGrid(ctx);
+        this.drawReactor(ctx);
+        this.drawWaves(ctx);
+        this.drawSplitter(ctx);
+        this.drawTarget(ctx);
+        this.drawLabels(ctx);
+    },
+
+    drawGrid(ctx) {
+        ctx.strokeStyle = "rgba(66, 190, 255, 0.08)";
         ctx.lineWidth = 1;
 
-        for (let x = 0; x < width; x += 50) {
+        for (let x = 0; x < 1000; x += 40) {
             ctx.beginPath();
             ctx.moveTo(x, 0);
-            ctx.lineTo(x, height);
+            ctx.lineTo(x, 520);
             ctx.stroke();
         }
 
-        for (let y = 0; y < height; y += 50) {
+        for (let y = 0; y < 520; y += 40) {
             ctx.beginPath();
             ctx.moveTo(0, y);
-            ctx.lineTo(width, y);
+            ctx.lineTo(1000, y);
             ctx.stroke();
         }
     },
 
-    drawChannels(ctx, width, height) {
-        ctx.fillStyle = "rgba(20,80,130,0.12)";
-        ctx.fillRect(70, 170, width - 140, 170);
-
-        ctx.strokeStyle = "rgba(80,234,255,0.5)";
-        ctx.lineWidth = 3;
-
-        ctx.strokeRect(70, 170, width - 140, 170);
-
-        ctx.strokeStyle = "rgba(80,234,255,0.12)";
-        ctx.lineWidth = 1;
-
-        for (let i = 1; i < 5; i++) {
-            const y = 170 + i * 34;
-
-            ctx.beginPath();
-            ctx.moveTo(70, y);
-            ctx.lineTo(width - 70, y);
-            ctx.stroke();
-        }
-
-        ctx.fillStyle = "#50eaff";
-        ctx.font = "12px Orbitron";
-        ctx.fillText("PRIMARY WAVE CHANNEL", 85, 150);
-    },
-
-    drawWave(ctx, width, height) {
-        const s = this.state;
-
-        const centerY = height / 2;
-
+    drawReactor(ctx) {
         ctx.save();
 
-        for (let wave = 0; wave < 3; wave++) {
+        ctx.translate(500, 260);
+
+        for (let radius = 75; radius <= 135; radius += 30) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(0, 220, 255, 0.35)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        const glow = ctx.createRadialGradient(0, 0, 5, 0, 0, 65);
+
+        glow.addColorStop(0, "#b5ffff");
+        glow.addColorStop(0.3, "#00c8ff");
+        glow.addColorStop(1, "rgba(0, 90, 255, 0)");
+
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    },
+
+    drawWaves(ctx) {
+        const interference = this.state.interference;
+
+        ctx.save();
+        ctx.lineWidth = 3;
+
+        for (let i = 0; i < 4; i++) {
             ctx.beginPath();
 
-            for (let x = 75; x < width - 70; x += 4) {
-                const y =
-                    centerY +
-                    Math.sin(
-                        x * 0.035 -
-                        s.wavePhase +
-                        wave * 0.8
-                    ) * (15 + wave * 5);
+            for (let x = 50; x <= 950; x += 5) {
+                const amplitude = 12 + interference * 0.35;
+                const y = 260 +
+                    Math.sin((x * 0.025) + i * 0.8) * amplitude;
 
-                if (x === 75) {
+                if (x === 50) {
                     ctx.moveTo(x, y);
                 } else {
                     ctx.lineTo(x, y);
                 }
             }
 
-            ctx.strokeStyle =
-                wave === 0
-                    ? "rgba(80,234,255,0.9)"
-                    : "rgba(167,123,255,0.35)";
-
-            ctx.lineWidth = wave === 0 ? 3 : 1.5;
-
-            ctx.shadowColor = "#50eaff";
-            ctx.shadowBlur = 12;
-
+            ctx.strokeStyle = `rgba(0, 220, 255, ${0.45 - i * 0.07})`;
             ctx.stroke();
         }
 
         ctx.restore();
     },
 
-    drawParticles(ctx) {
-        const s = this.state;
-
-        s.particles.forEach(particle => {
-            ctx.beginPath();
-
-            ctx.arc(
-                particle.x,
-                particle.y,
-                particle.size,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = "rgba(167,123,255,0.85)";
-            ctx.shadowColor = "#a77bff";
-            ctx.shadowBlur = 10;
-            ctx.fill();
-        });
-
-        ctx.shadowBlur = 0;
-    },
-
-    drawSplitter(ctx, height) {
+    drawSplitter(ctx) {
         const x = this.state.splitterX;
 
         ctx.save();
 
-        ctx.shadowColor = "#50eaff";
+        ctx.fillStyle = "#00eaff";
+        ctx.shadowColor = "#00eaff";
         ctx.shadowBlur = 20;
 
-        ctx.fillStyle = "#50eaff";
-        ctx.fillRect(x - 5, 170, 10, 170);
+        ctx.fillRect(x - 5, 160, 10, 200);
 
-        ctx.fillStyle = "rgba(80,234,255,0.16)";
-        ctx.fillRect(x - 15, 170, 30, 170);
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-
-        ctx.strokeRect(x - 7, 235, 14, 50);
+        ctx.beginPath();
+        ctx.arc(x, 260, 18, 0, Math.PI * 2);
+        ctx.fill();
 
         ctx.restore();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "11px Orbitron";
-        ctx.fillText("WAVE SPLITTER", x - 50, 370);
     },
 
-    drawReactor(ctx, width, height) {
-        const x = width / 2;
-        const y = 70;
+    drawTarget(ctx) {
+        const x = this.state.targetX;
 
         ctx.save();
 
-        ctx.beginPath();
-        ctx.arc(x, y, 24, 0, Math.PI * 2);
-
-        ctx.fillStyle = "rgba(80,234,255,0.18)";
-        ctx.shadowColor = "#50eaff";
-        ctx.shadowBlur = 25;
-        ctx.fill();
-
-        ctx.strokeStyle = "#50eaff";
+        ctx.strokeStyle = "rgba(80, 255, 170, 0.8)";
         ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]);
+
+        ctx.beginPath();
+        ctx.moveTo(x, 110);
+        ctx.lineTo(x, 410);
         ctx.stroke();
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "22px Orbitron";
-        ctx.textAlign = "center";
-        ctx.fillText("Ω", x, y + 8);
+        ctx.setLineDash([]);
 
         ctx.restore();
-
-        ctx.textAlign = "left";
     },
 
-    drawMenuBackground() {
-        // The menu reactor is styled with CSS.
-    },
+    drawLabels(ctx) {
+        ctx.fillStyle = "#9edfff";
+        ctx.font = "14px monospace";
 
-    moveSplitter(direction) {
-        if (
-            !this.state.running ||
-            this.state.paused
-        ) {
-            return;
-        }
+        ctx.fillText("WAVE SPLITTER", this.state.splitterX - 55, 145);
+        ctx.fillText("ALIGNMENT TARGET", 440, 430);
 
-        this.state.splitterX += direction * 35;
-
-        this.state.splitterX = Math.max(
-            100,
-            Math.min(900, this.state.splitterX)
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 18px monospace";
+        ctx.fillText(
+            `INTERFERENCE: ${this.state.interference}%`,
+            25,
+            35
         );
     },
 
     togglePause() {
         if (!this.state.running) return;
 
+        this.state.paused = !this.state.paused;
+
         if (this.state.paused) {
-            this.state.paused = false;
-            this.hideOverlay();
-
-            this.lastFrame = 0;
-
-            this.animationId = requestAnimationFrame(
-                time => this.gameLoop(time)
+            this.showOverlay(
+                "SYSTEM PAUSED",
+                "Calibration sequence suspended.",
+                "RESUME"
             );
         } else {
-            this.state.paused = true;
-            this.stopLoop();
-
-            this.showOverlay(
-                "SIMULATION PAUSED",
-                "Reactor activity has been suspended.",
-                "RESUME MISSION"
-            );
+            this.hideOverlay();
+            this.state.lastTime = performance.now();
         }
     },
 
-    handleOverlayAction() {
-        if (this.state.running && this.state.paused) {
-            this.togglePause();
-        }
-    },
-
-    restartLevel() {
-        this.startLevel(this.state.level);
-    },
-
-    exitGame() {
-        this.stopLoop();
-        this.hideOverlay();
-        this.showScreen("levels");
-        this.updateSystemStatus("MISSION SELECTION ACTIVE");
-    },
-
-    endLevel(won) {
+    winLevel() {
         if (!this.state.running) return;
 
-        this.state.running = false;
         this.stopLoop();
+        this.state.running = false;
 
-        if (won) {
-            if (!this.state.completedLevels.includes(1)) {
-                this.state.completedLevels.push(1);
-            }
+        if (this.state.level === 1) {
+            document.querySelectorAll(".level-play-button").forEach(button => {
+                if (button.dataset.level === "2") {
+                    button.disabled = false;
+                    button.textContent = "ENTER CHAMBER ↗";
+                }
+            });
 
-            this.unlockLevelTwo();
+            this.state.completed = true;
 
             this.showOverlay(
-                "CHAMBER STABILIZED",
-                "Calibration complete. Level 01 successfully cleared.",
-                "RETURN TO MISSIONS"
+                "CALIBRATION COMPLETE",
+                "Wave interference cancelled. Level 02 unlocked!",
+                "CONTINUE"
             );
-
-            this.elements.overlayActionButton.onclick = () => {
-                this.hideOverlay();
-                this.showScreen("levels");
-            };
-
         } else {
             this.showOverlay(
-                "REACTOR LIMIT EXCEEDED",
-                "Calibration failed. Restart the chamber and try again.",
-                "RESTART CHAMBER"
+                "MISSION COMPLETE",
+                "Both interferometer chambers stabilized.",
+                "RESTART"
             );
 
-            this.elements.overlayActionButton.onclick = () => {
-                this.hideOverlay();
-                this.startLevel(1);
-            };
+            this.state.completed = false;
         }
     },
 
-    unlockLevelTwo() {
-        const levelTwoButton =
-            document.querySelector('[data-level="2"]');
+    loseLevel() {
+        if (!this.state.running) return;
 
-        const levelTwoCard =
-            document.querySelector(".level-two");
+        this.stopLoop();
+        this.state.running = false;
 
-        if (levelTwoButton) {
-            levelTwoButton.disabled = false;
-            levelTwoButton.textContent = "ENTER CHAMBER ↗";
-        }
-
-        if (levelTwoCard) {
-            levelTwoCard.classList.remove("locked");
-
-            const status =
-                levelTwoCard.querySelector(".level-status");
-
-            if (status) {
-                status.textContent = "AVAILABLE";
-            }
-        }
+        this.showOverlay(
+            "CONTAINMENT FAILURE",
+            "Calibration failed. Restart the chamber and try again.",
+            "RETRY"
+        );
     },
 
     showOverlay(title, message, action) {
+        if (!this.elements.gameOverlay) return;
+
         this.elements.overlayTitle.textContent = title;
         this.elements.overlayMessage.textContent = message;
         this.elements.overlayActionButton.textContent = action;
@@ -643,88 +499,14 @@ const Game = {
     },
 
     hideOverlay() {
-        this.elements.gameOverlay.classList.add("hidden");
-        this.elements.overlayActionButton.onclick = null;
-    },
-
-    updateHUD() {
-        const s = this.state;
-
-        this.elements.pressureValue.textContent =
-            `${Math.round(s.pressure)}%`;
-
-        this.elements.pressureBar.style.width =
-            `${s.pressure}%`;
-
-        this.elements.pressureBar.style.background =
-            s.pressure >= 75 ? "#ff526b" : "#52ffb0";
-
-        this.elements.interferenceValue.textContent =
-            `${s.interference}%`;
-
-        const minutes = Math.floor(s.elapsed / 60);
-        const seconds = Math.floor(s.elapsed % 60);
-
-        this.elements.timerValue.textContent =
-            `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
-        this.elements.chamberStatus.textContent =
-            s.pressure >= 75 ? "CRITICAL" :
-            s.interference >= 90 ? "STABLE" : "ALIGNING";
-
-        this.elements.chamberStatus.style.color =
-            s.pressure >= 75 ? "#ff526b" : "#50eaff";
-    },
-
-    updateSystemStatus(message) {
-        const indicator =
-            document.querySelector(".system-indicator");
-
-        if (!indicator) return;
-
-        indicator.innerHTML =
-            `<span class="indicator-dot"></span>${message}`;
-    },
-
-    handleKeyboard(event) {
-        if (this.state.screen === "game") {
-            if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
-                event.preventDefault();
-                this.moveSplitter(-1);
-            }
-
-            if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
-                event.preventDefault();
-                this.moveSplitter(1);
-            }
-
-            if (event.key === "Escape") {
-                this.togglePause();
-            }
-        }
+        this.elements.gameOverlay?.classList.add("hidden");
     },
 
     stopLoop() {
-        if (this.animationId) {
-            cancelAnimationFrame(this.animationId);
-            this.animationId = null;
+        if (this.state.animationId !== null) {
+            cancelAnimationFrame(this.state.animationId);
+            this.state.animationId = null;
         }
-    },
-
-    notify(message) {
-        const notification =
-            document.getElementById("gameNotification");
-
-        if (!notification) return;
-
-        notification.textContent = message;
-        notification.classList.add("show");
-
-        clearTimeout(this.notificationTimeout);
-
-        this.notificationTimeout = setTimeout(() => {
-            notification.classList.remove("show");
-        }, 2500);
     }
 };
 
