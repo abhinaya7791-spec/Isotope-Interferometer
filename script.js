@@ -524,6 +524,18 @@ const Game = {
  
             this.elements.timerValue.textContent =
                 `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+ 
+            // Level 2 countdown urgency; Level 1 keeps its normal HUD style.
+            if (s.level === 2 && s.timer <= 8) {
+                this.elements.timerValue.style.color = "#ff405d";
+                this.elements.timerValue.style.textShadow = "0 0 12px rgba(255, 64, 93, 0.9)";
+            } else if (s.level === 2 && s.timer <= 15) {
+                this.elements.timerValue.style.color = "#ffd166";
+                this.elements.timerValue.style.textShadow = "0 0 10px rgba(255, 209, 102, 0.7)";
+            } else {
+                this.elements.timerValue.style.color = "";
+                this.elements.timerValue.style.textShadow = "";
+            }
         }
  
         if (this.elements.chamberStatus) {
@@ -570,7 +582,6 @@ const Game = {
         }
  
         this.drawGameLabels(ctx);
-        this.drawPressureWarning(ctx);
     },
  
     drawGrid(ctx) {
@@ -828,41 +839,6 @@ const Game = {
             ctx.fillText("WARNING: MOVING PARTICLE TRAILS", 690, 35);
         }
  
-        ctx.restore();
-    },
- 
-    drawPressureWarning(ctx) {
-        const s = this.state;
- 
-        // Warning effects are exclusive to Level 2.
-        if (s.level !== 2 || s.pressure < 60) return;
- 
-        let warningColor = "#ffd166";
-        let warningText = "PRESSURE RISING";
- 
-        if (s.pressure >= 90) {
-            warningColor = "#ff405d";
-            warningText = "CRITICAL PRESSURE - REDLINE IMMINENT";
-        } else if (s.pressure >= 80) {
-            warningColor = "#ff754f";
-            warningText = "DANGER: CONTAINMENT UNSTABLE";
-        }
- 
-        const pulse = 0.55 + (Math.sin(s.elapsed * 7) + 1) * 0.2;
- 
-        ctx.save();
-        ctx.globalAlpha = pulse;
-        ctx.strokeStyle = warningColor;
-        ctx.lineWidth = s.pressure >= 90 ? 7 : 4;
-        ctx.shadowColor = warningColor;
-        ctx.shadowBlur = s.pressure >= 90 ? 28 : 16;
-        ctx.strokeRect(5, 5, 990, 510);
- 
-        ctx.fillStyle = warningColor;
-        ctx.font = "bold 15px monospace";
-        ctx.textAlign = "center";
-        ctx.shadowBlur = 12;
-        ctx.fillText(warningText, 500, 495);
         ctx.restore();
     },
  
