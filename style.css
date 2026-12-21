@@ -2860,3 +2860,93 @@ button:disabled {
         transform: none;
     }
 }
+
+/* =========================================
+
+   COMMIT 22 - ANIMATED PRESSURE GAUGE
+
+========================================= */
+
+.gauge-fill {
+
+    border-radius: 2px;
+
+    transition:
+
+        width 0.25s ease,
+
+        background 0.25s ease,
+
+        box-shadow 0.25s ease;
+
+}
+
+/* Warning: 60% - 79% */
+
+.gauge-fill.pressure-warning {
+
+    background: linear-gradient(90deg, #e6a344, #ffd078);
+
+    box-shadow: 0 0 10px rgba(255, 189, 99, 0.55);
+
+}
+
+.hud-panel strong.pressure-warning {
+
+    color: #ffbd63;
+
+    text-shadow: 0 0 9px rgba(255, 189, 99, 0.35);
+
+}
+
+/* Critical: 80% and above */
+
+.gauge-fill.pressure-critical {
+
+    background: linear-gradient(90deg, #d83d49, #ff5b62, #ff9292);
+
+    box-shadow: 0 0 12px rgba(255, 91, 98, 0.7);
+
+    animation: pressureGaugePulse 0.8s ease-in-out infinite alternate;
+
+}
+
+.hud-panel strong.pressure-critical {
+
+    color: #ff626b;
+
+    text-shadow: 0 0 12px rgba(255, 91, 98, 0.65);
+
+    animation: pressureTextPulse 0.8s ease-in-out infinite alternate;
+
+}
+
+@keyframes pressureGaugePulse {
+
+    from { filter: brightness(0.85); }
+
+    to { filter: brightness(1.3); }
+
+}
+
+@keyframes pressureTextPulse {
+
+    from { opacity: 0.75; }
+
+    to { opacity: 1; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gauge-fill,
+
+    .hud-panel strong.pressure-critical {
+
+        animation: none;
+
+        transition: none;
+
+    }
+
+}

@@ -1036,21 +1036,49 @@ const Game = {
 
  
 
-        if (this.elements.pressureValue) {
-
-            this.elements.pressureValue.textContent =
-
-                `${Math.round(s.pressure)}%`;
-
-        }
-
- 
+        const pressurePercent = Math.max(0, Math.min(100, s.pressure));
 
         if (this.elements.pressureBar) {
 
-            this.elements.pressureBar.style.width =
+            this.elements.pressureBar.style.width = `${pressurePercent}%`;
 
-                `${Math.min(100, s.pressure)}%`;
+            this.elements.pressureBar.classList.toggle(
+
+                "pressure-warning",
+
+                pressurePercent >= 60 && pressurePercent < 80
+
+            );
+
+            this.elements.pressureBar.classList.toggle(
+
+                "pressure-critical",
+
+                pressurePercent >= 80
+
+            );
+
+        }
+
+        if (this.elements.pressureValue) {
+
+            this.elements.pressureValue.textContent = `${Math.round(s.pressure)}%`;
+
+            this.elements.pressureValue.classList.toggle(
+
+                "pressure-warning",
+
+                pressurePercent >= 60 && pressurePercent < 80
+
+            );
+
+            this.elements.pressureValue.classList.toggle(
+
+                "pressure-critical",
+
+                pressurePercent >= 80
+
+            );
 
         }
 
@@ -2151,4 +2179,5 @@ document.addEventListener("DOMContentLoaded", () => {
     Game.init();
 
 });
+
 
