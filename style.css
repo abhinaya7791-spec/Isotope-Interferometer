@@ -2466,4 +2466,220 @@ body::after {
 
     }
 
+}/* =========================================
+   COMMIT 17 - GRAPHITE / STEEL / WARNING COLOUR SYSTEM
+   Add this block at the VERY BOTTOM of style.css
+========================================= */
+
+:root {
+    --bg: #05080d;
+    --panel: #0c1520;
+    --panel-light: #142333;
+    --cyan: #65dff0;
+    --blue: #3989c9;
+    --purple: #a995d8;
+    --white: #e8f0f5;
+    --muted: #91a2b2;
+    --border: rgba(132, 164, 188, 0.24);
+    --danger: #ff5b62;
+    --success: #63e6ad;
+
+    --steel: #9db1c2;
+    --steel-dark: #263747;
+    --warning: #ffbd63;
+}
+
+/* Main surfaces: more industrial graphite and less saturated blue */
+.reactor-section,
+.level-card,
+.chamber-layout,
+.hud-panel,
+.overlay-panel {
+    background-color: var(--panel);
+    border-color: rgba(132, 164, 188, 0.28);
+}
+
+.reactor-section {
+    background:
+        linear-gradient(145deg, rgba(35, 53, 69, 0.82), rgba(7, 13, 21, 0.98));
+}
+
+.level-card {
+    background:
+        linear-gradient(145deg, rgba(25, 42, 57, 0.96), rgba(7, 13, 21, 0.99));
+}
+
+.chamber-layout {
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(190, 210, 225, 0.014) 0,
+            rgba(190, 210, 225, 0.014) 1px,
+            transparent 1px,
+            transparent 6px
+        ),
+        linear-gradient(145deg, #142230 0%, #0a131e 55%, #060c14 100%);
+}
+
+/* Steel-blue borders and restrained instrument highlights */
+.brand-symbol,
+.back-button,
+.game-controls button,
+.splitter-controls button,
+#backHomeButton,
+#briefingButton {
+    border-color: rgba(132, 164, 188, 0.38);
+}
+
+.brand-symbol {
+    color: var(--cyan);
+    box-shadow: inset 0 0 12px rgba(101, 223, 240, 0.06);
+}
+
+.section-label,
+.classification,
+.level-category {
+    color: #8fe3ed;
+}
+
+.hero-section > p,
+.level-content p,
+.chamber-instructions p {
+    color: #a3b2c0;
+}
+
+/* Warning information is amber; critical states remain red */
+.threat,
+.level-two .level-status,
+.level-two .level-category {
+    color: var(--warning);
+}
+
+#startButton,
+#overlayActionButton {
+    background: linear-gradient(135deg, #8ce8ef, #55c7d8);
+    border-color: #8ce8ef;
+}
+
+#startButton:hover {
+    box-shadow: 0 0 22px rgba(101, 223, 240, 0.28);
+}
+
+.level-play-button:not(:disabled):hover {
+    background: linear-gradient(135deg, #8ce8ef, #55c7d8);
+    border-color: #8ce8ef;
+    box-shadow: 0 0 20px rgba(101, 223, 240, 0.2);
+}
+
+.gauge-track {
+    background-color: #1b2a38;
+}
+
+.gauge-fill {
+    background: linear-gradient(90deg, #42c995, #7ce9b9);
+    box-shadow: 0 0 10px rgba(99, 230, 173, 0.32);
+}
+
+/* Keep the two mission identities distinct without changing gameplay */
+.level-one .level-art {
+    background:
+        radial-gradient(circle at center, rgba(101, 223, 240, 0.16), transparent 58%),
+        linear-gradient(135deg, #1a2c3a, #080f18);
+}
+
+.level-two .level-art {
+    background:
+        radial-gradient(circle at center, rgba(169, 149, 216, 0.18), transparent 58%),
+        linear-gradient(135deg, #28243a, #0a0e18);
+}
+
+.level-two .level-orb {
+    border-color: rgba(169, 149, 216, 0.72);
+    box-shadow:
+        0 0 25px rgba(169, 149, 216, 0.25),
+        inset 0 0 22px rgba(169, 149, 216, 0.14);
+}
+
+/* Accessible focus state for keyboard navigation */
+button:focus-visible {
+    outline: 2px solid #a8f2fa;
+    outline-offset: 3px;
+}
+
+/* Reduced-motion preference remains respected */
+@media (prefers-reduced-motion: reduce) {
+    .level-card,
+    .hero-buttons button,
+    .level-play-button,
+    .game-controls button,
+    .splitter-controls button,
+    .back-button {
+        transition: none;
+    }
+}
+
+
+/* =========================================
+   COMMIT 18 - PROFESSIONAL BUTTON INTERACTIONS
+========================================= */
+
+button {
+    position: relative;
+    overflow: hidden;
+    transform: translateZ(0);
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease,
+        background 0.22s ease,
+        color 0.22s ease;
+}
+
+button:not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: var(--cyan);
+    box-shadow:
+        0 5px 18px rgba(101, 223, 240, 0.14),
+        inset 0 0 12px rgba(101, 223, 240, 0.04);
+}
+
+button:not(:disabled):active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#startButton:not(:disabled):hover,
+#overlayActionButton:not(:disabled):hover {
+    box-shadow:
+        0 0 24px rgba(101, 223, 240, 0.3),
+        0 5px 16px rgba(0, 0, 0, 0.2);
+}
+
+.back-button:not(:disabled):hover,
+#backHomeButton:not(:disabled):hover {
+    color: var(--white);
+    background: rgba(101, 223, 240, 0.12);
+}
+
+@media (hover: none) {
+    button:not(:disabled):hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none;
+    }
+
+    button:not(:disabled):hover,
+    button:not(:disabled):active {
+        transform: none;
+    }
 }
