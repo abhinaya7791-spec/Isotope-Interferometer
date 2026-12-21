@@ -570,6 +570,7 @@ const Game = {
         }
  
         this.drawGameLabels(ctx);
+        this.drawPressureWarning(ctx);
     },
  
     drawGrid(ctx) {
@@ -827,6 +828,41 @@ const Game = {
             ctx.fillText("WARNING: MOVING PARTICLE TRAILS", 690, 35);
         }
  
+        ctx.restore();
+    },
+ 
+    drawPressureWarning(ctx) {
+        const s = this.state;
+ 
+        // Warning effects are exclusive to Level 2.
+        if (s.level !== 2 || s.pressure < 60) return;
+ 
+        let warningColor = "#ffd166";
+        let warningText = "PRESSURE RISING";
+ 
+        if (s.pressure >= 90) {
+            warningColor = "#ff405d";
+            warningText = "CRITICAL PRESSURE - REDLINE IMMINENT";
+        } else if (s.pressure >= 80) {
+            warningColor = "#ff754f";
+            warningText = "DANGER: CONTAINMENT UNSTABLE";
+        }
+ 
+        const pulse = 0.55 + (Math.sin(s.elapsed * 7) + 1) * 0.2;
+ 
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = warningColor;
+        ctx.lineWidth = s.pressure >= 90 ? 7 : 4;
+        ctx.shadowColor = warningColor;
+        ctx.shadowBlur = s.pressure >= 90 ? 28 : 16;
+        ctx.strokeRect(5, 5, 990, 510);
+ 
+        ctx.fillStyle = warningColor;
+        ctx.font = "bold 15px monospace";
+        ctx.textAlign = "center";
+        ctx.shadowBlur = 12;
+        ctx.fillText(warningText, 500, 495);
         ctx.restore();
     },
  
