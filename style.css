@@ -2950,3 +2950,29 @@ button:disabled {
     }
 
 }
+
+/* COMMIT 23 - CHANNEL BUTTON POLISH */
+
+.channel-btn {
+    border: 1px solid rgba(80, 234, 255, 0.35);
+    border-radius: 6px;
+    padding: 9px 16px;
+    background: rgba(10, 25, 45, 0.9);
+    color: #b8dce8;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.channel-btn:hover {
+    border-color: #50eaff;
+    color: #50eaff;
+    box-shadow: 0 0 10px rgba(80, 234, 255, 0.25);
+}
+
+.channel-btn.active {
+    background: rgba(40, 124, 255, 0.2);
+    border-color: #50eaff;
+    color: #50eaff;
+    box-shadow: 0 0 12px rgba(80, 234, 255, 0.3);
+}
