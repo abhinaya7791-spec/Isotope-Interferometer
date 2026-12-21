@@ -510,7 +510,7 @@ button {
     opacity: 0.78;
 }
 
-/* LEVEL 1 GAMEPLAY */
+/* GAMEPLAY */
 
 .game-screen {
     position: relative;
@@ -541,13 +541,17 @@ button {
     gap: 10px;
 }
 
+/* COMMON GAME BUTTON STYLE */
+
 .game-controls button,
-.splitter-controls button {
+.splitter-controls button,
+#backHomeButton {
     min-height: 42px;
     padding: 0 16px;
     color: var(--cyan);
     background: rgba(80,234,255,0.06);
     border: 1px solid var(--border);
+    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: 1px;
     cursor: pointer;
@@ -555,9 +559,20 @@ button {
 }
 
 .game-controls button:hover,
-.splitter-controls button:hover {
+.splitter-controls button:hover,
+#backHomeButton:hover {
     border-color: var(--cyan);
     background: rgba(80,234,255,0.15);
+}
+
+#backHomeButton {
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 0 25px;
+}
+
+#backHomeButton.hidden {
+    display: none !important;
 }
 
 .game-hud {
