@@ -1676,59 +1676,117 @@ const Game = {
 
  
 
-        this.state.trails.forEach(trail => {
+        this.state.trails.forEach((trail, index) => {
 
-            const gradient = ctx.createLinearGradient(
+            const halfWidth = trail.width / 2;
 
-                trail.x - trail.width / 2,
+            const direction = trail.direction || 1;
 
-                trail.y,
+            const pulse = 0.82 + Math.sin(performance.now() * 0.006 + index) * 0.12;
 
-                trail.x + trail.width / 2,
+ 
 
-                trail.y
+            // Layered fading wake gives the moving decay trail a volumetric look.
+
+            const wake = ctx.createLinearGradient(
+
+                trail.x - halfWidth, trail.y,
+
+                trail.x + halfWidth, trail.y
 
             );
 
+            wake.addColorStop(0, "rgba(255, 75, 92, 0)");
+
+            wake.addColorStop(0.18, "rgba(255, 75, 92, 0.10)");
+
+            wake.addColorStop(0.5, "rgba(255, 105, 115, 0.42)");
+
+            wake.addColorStop(0.82, "rgba(255, 75, 92, 0.10)");
+
+            wake.addColorStop(1, "rgba(255, 75, 92, 0)");
+
  
 
-            gradient.addColorStop(0, "rgba(255, 70, 90, 0)");
-
-            gradient.addColorStop(0.5, "rgba(255, 75, 100, 0.9)");
-
-            gradient.addColorStop(1, "rgba(255, 70, 90, 0)");
-
- 
-
-            ctx.fillStyle = gradient;
+            ctx.fillStyle = wake;
 
             ctx.shadowColor = "#ff526b";
 
-            ctx.shadowBlur = 15;
+            ctx.shadowBlur = 18;
+
+            ctx.fillRect(trail.x - halfWidth, trail.y - 9, trail.width, 18);
 
  
 
-            ctx.fillRect(
+            // Fine inner filament.
 
-                trail.x - trail.width / 2,
+            ctx.shadowBlur = 8;
 
-                trail.y - 5,
+            ctx.strokeStyle = `rgba(255, 190, 190, ${0.42 * pulse})`;
 
-                trail.width,
-
-                10
-
-            );
-
- 
+            ctx.lineWidth = 1.4;
 
             ctx.beginPath();
 
-            ctx.arc(trail.x, trail.y, 7, 0, Math.PI * 2);
+            ctx.moveTo(trail.x - halfWidth * 0.78, trail.y);
 
-            ctx.fillStyle = "#ffb5c0";
+            ctx.lineTo(trail.x + halfWidth * 0.78, trail.y);
+
+            ctx.stroke();
+
+ 
+
+            // Decay core with a bright centre and soft outer shell.
+
+            const core = ctx.createRadialGradient(
+
+                trail.x - 2, trail.y - 2, 1, trail.x, trail.y, 11
+
+            );
+
+            core.addColorStop(0, "#fff8f4");
+
+            core.addColorStop(0.28, "#ffc2c8");
+
+            core.addColorStop(0.68, "#ff6579");
+
+            core.addColorStop(1, "rgba(255, 65, 90, 0)");
+
+            ctx.fillStyle = core;
+
+            ctx.beginPath();
+
+            ctx.arc(trail.x, trail.y, 11, 0, Math.PI * 2);
 
             ctx.fill();
+
+ 
+
+            // Small fixed sparklets travel with the trail and suggest unstable fragments.
+
+            for (let spark = 0; spark < 4; spark++) {
+
+                const offset = (spark - 1.5) * 13;
+
+                const drift = Math.sin(performance.now() * 0.004 + spark + index) * 3;
+
+                const sparkX = trail.x + offset * direction;
+
+                const sparkY = trail.y + drift;
+
+                ctx.globalAlpha = 0.35 + (spark % 2) * 0.25;
+
+                ctx.fillStyle = spark % 2 === 0 ? "#ffd5d8" : "#ff8797";
+
+                ctx.beginPath();
+
+                ctx.arc(sparkX, sparkY, spark % 2 === 0 ? 1.7 : 1.2, 0, Math.PI * 2);
+
+                ctx.fill();
+
+            }
+
+            ctx.globalAlpha = 1;
 
         });
 
@@ -1993,3 +2051,4 @@ document.addEventListener("DOMContentLoaded", () => {
     Game.init();
 
 });
+
