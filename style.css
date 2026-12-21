@@ -2219,3 +2219,251 @@ body::after {
     }
 
 }
+
+ 
+
+ 
+
+ 
+
+/* =========================================
+
+   COMMIT 13 - INDUSTRIAL CONTAINMENT CHAMBER
+
+========================================= */
+
+ 
+
+.chamber-layout {
+
+    position: relative;
+
+    overflow: hidden;
+
+    border-color: rgba(125, 157, 184, 0.28);
+
+    background:
+
+        linear-gradient(135deg, rgba(42, 57, 72, 0.18), transparent 24%),
+
+        repeating-linear-gradient(
+
+            0deg,
+
+            rgba(180, 205, 225, 0.018) 0,
+
+            rgba(180, 205, 225, 0.018) 1px,
+
+            transparent 1px,
+
+            transparent 5px
+
+        ),
+
+        linear-gradient(145deg, #101c2a 0%, #081321 48%, #050b14 100%);
+
+    box-shadow:
+
+        0 24px 70px rgba(0, 0, 0, 0.42),
+
+        inset 0 1px 0 rgba(210, 230, 245, 0.08),
+
+        inset 0 0 45px rgba(28, 75, 110, 0.08);
+
+}
+
+ 
+
+.chamber-layout::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    left: 20px;
+
+    right: 20px;
+
+    height: 2px;
+
+    background: linear-gradient(
+
+        90deg,
+
+        transparent,
+
+        rgba(80, 234, 255, 0.65) 18%,
+
+        rgba(80, 234, 255, 0.12) 50%,
+
+        rgba(80, 234, 255, 0.65) 82%,
+
+        transparent
+
+    );
+
+    opacity: 0.8;
+
+    pointer-events: none;
+
+}
+
+ 
+
+.chamber-heading {
+
+    position: relative;
+
+    padding: 0 0 13px;
+
+    border-bottom: 1px solid rgba(139, 169, 193, 0.2);
+
+    text-shadow: 0 0 10px rgba(80, 234, 255, 0.12);
+
+}
+
+ 
+
+.canvas-wrapper {
+
+    position: relative;
+
+    margin-top: 16px;
+
+    padding: 8px;
+
+    border: 1px solid rgba(119, 158, 190, 0.42);
+
+    background:
+
+        linear-gradient(145deg, rgba(125, 160, 190, 0.12), transparent 18%),
+
+        linear-gradient(315deg, rgba(80, 234, 255, 0.07), transparent 20%),
+
+        #020711;
+
+    box-shadow:
+
+        0 12px 30px rgba(0, 0, 0, 0.38),
+
+        inset 0 0 0 1px rgba(4, 10, 18, 0.95),
+
+        inset 0 0 34px rgba(28, 92, 137, 0.16);
+
+}
+
+ 
+
+.canvas-wrapper::before,
+
+.canvas-wrapper::after {
+
+    content: "";
+
+    position: absolute;
+
+    z-index: 2;
+
+    width: 34px;
+
+    height: 3px;
+
+    background: rgba(80, 234, 255, 0.72);
+
+    box-shadow: 0 0 9px rgba(80, 234, 255, 0.5);
+
+    pointer-events: none;
+
+}
+
+ 
+
+.canvas-wrapper::before {
+
+    top: 0;
+
+    left: 18px;
+
+}
+
+ 
+
+.canvas-wrapper::after {
+
+    right: 18px;
+
+    bottom: 0;
+
+    opacity: 0.55;
+
+}
+
+ 
+
+#gameCanvas {
+
+    position: relative;
+
+    outline: 1px solid rgba(80, 234, 255, 0.08);
+
+}
+
+ 
+
+.chamber-instructions {
+
+    border-top: 1px solid rgba(139, 169, 193, 0.16);
+
+    border-bottom: 1px solid rgba(139, 169, 193, 0.16);
+
+    background: linear-gradient(
+
+        90deg,
+
+        rgba(80, 234, 255, 0.035),
+
+        transparent 45%,
+
+        rgba(167, 123, 255, 0.035)
+
+    );
+
+}
+
+ 
+
+@media (max-width: 700px) {
+
+    .chamber-layout {
+
+        padding: 14px;
+
+    }
+
+ 
+
+    .canvas-wrapper {
+
+        padding: 4px;
+
+    }
+
+}
+
+ 
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chamber-layout::before,
+
+    .canvas-wrapper::before,
+
+    .canvas-wrapper::after {
+
+        box-shadow: none;
+
+    }
+
+}
