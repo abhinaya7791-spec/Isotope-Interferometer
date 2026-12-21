@@ -54,7 +54,9 @@ const Game = {
 
         trails: [],
 
-        elapsed: 0
+        elapsed: 0,
+
+        alignmentCompleteAt: null
 
     },
 
@@ -444,6 +446,8 @@ const Game = {
 
         s.elapsed = 0;
 
+        s.alignmentCompleteAt = null;
+
         s.activeChannel = 0;
 
  
@@ -804,7 +808,17 @@ const Game = {
 
  
 
+            const wasAligned = channel.aligned;
+
             channel.aligned = difference <= (s.level === 1 ? 14 : 8);
+
+ 
+
+            if (channel.aligned && !wasAligned) {
+
+                channel.alignedAt = s.elapsed;
+
+            }
 
  
 
@@ -924,9 +938,27 @@ const Game = {
 
         if (allAligned) {
 
-            this.winLevel();
+            if (s.alignmentCompleteAt === null) {
 
-            return;
+                s.alignmentCompleteAt = s.elapsed;
+
+            }
+
+ 
+
+            // Briefly hold the aligned state so the success pulse is visible.
+
+            if (s.elapsed - s.alignmentCompleteAt >= 0.85) {
+
+                this.winLevel();
+
+                return;
+
+            }
+
+        } else {
+
+            s.alignmentCompleteAt = null;
 
         }
 
@@ -1600,13 +1632,53 @@ const Game = {
 
         ctx.beginPath();
 
-        ctx.arc(channel.x, channel.y, 12, 0, Math.PI * 2);
+     ctx.arc(channel.x, channel.y, 12, 0, Math.PI * 2);
 
-        ctx.fill();
+     ctx.fill();
 
  
 
-        ctx.restore();
+     if (channel.aligned) {
+
+        const pulseAge = Math.max(0, this.state.elapsed - (channel.alignedAt || 0));
+
+        const pulsePhase = (pulseAge * 2.4) % 1;
+
+        const pulseRadius = 18 + pulsePhase * 27;
+
+ 
+
+        ctx.beginPath();
+
+        ctx.arc(channel.x, channel.y, pulseRadius, 0, Math.PI * 2);
+
+        ctx.strokeStyle = `rgba(99, 230, 173, ${0.75 * (1 - pulsePhase)})`;
+
+        ctx.lineWidth = 2;
+
+        ctx.shadowColor = "#63e6ad";
+
+        ctx.shadowBlur = 14;
+
+        ctx.stroke();
+
+ 
+
+        ctx.beginPath();
+
+        ctx.arc(channel.x, channel.y, 19, 0, Math.PI * 2);
+
+        ctx.strokeStyle = "rgba(99, 230, 173, 0.72)";
+
+        ctx.lineWidth = 1.5;
+
+        ctx.stroke();
+
+     }
+
+ 
+
+     ctx.restore();
 
     },
 
@@ -1652,19 +1724,47 @@ const Game = {
 
  
 
-        ctx.fillText(
+     ctx.fillText(
 
-            channel.aligned ? "ALIGNED" : "TARGET",
+        channel.aligned ? "ALIGNED" : "TARGET",
 
-            channel.target - 25,
+        channel.target - 25,
 
-            channel.y + 65
+        channel.y + 65
 
-        );
+     );
 
  
 
-        ctx.restore();
+     if (channel.aligned) {
+
+        const pulseAge = Math.max(0, this.state.elapsed - (channel.alignedAt || 0));
+
+        const pulsePhase = (pulseAge * 1.8) % 1;
+
+        const radius = 15 + pulsePhase * 34;
+
+ 
+
+        ctx.beginPath();
+
+        ctx.arc(channel.target, channel.y, radius, 0, Math.PI * 2);
+
+        ctx.strokeStyle = `rgba(99, 230, 173, ${0.7 * (1 - pulsePhase)})`;
+
+        ctx.lineWidth = 2;
+
+        ctx.shadowColor = "#63e6ad";
+
+        ctx.shadowBlur = 16;
+
+        ctx.stroke();
+
+     }
+
+ 
+
+     ctx.restore();
 
     },
 
