@@ -2790,3 +2790,73 @@ button:disabled {
         transform: none;
     }
 }
+
+
+/* =========================================
+   COMMIT 20 - CINEMATIC SCREEN TRANSITIONS
+========================================= */
+
+.main-container,
+.level-select-screen,
+.game-screen {
+    animation: isotopeScreenEntrance 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.main-container {
+    animation-delay: 0.05s;
+}
+
+.level-select-screen {
+    animation-delay: 0.08s;
+}
+
+.game-screen {
+    animation-delay: 0.06s;
+}
+
+@keyframes isotopeScreenEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.99);
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Stagger mission cards gently */
+.level-card {
+    animation: missionCardEntrance 0.55s ease both;
+}
+
+.level-card:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+@keyframes missionCardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+    .main-container,
+    .level-select-screen,
+    .game-screen,
+    .level-card {
+        animation: none;
+        filter: none;
+        transform: none;
+    }
+}
