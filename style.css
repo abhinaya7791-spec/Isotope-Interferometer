@@ -1,3 +1,5 @@
+ 
+
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
 
  
@@ -2039,6 +2041,178 @@ body::after {
     body::before,
 
     body::after {
+
+        animation: none;
+
+    }
+
+}
+
+ 
+
+ 
+
+ 
+
+/* =========================================
+
+   COMMIT 12 - REACTOR CORE ENERGY AURA
+
+========================================= */
+
+ 
+
+.reactor-core {
+
+    position: relative;
+
+    isolation: isolate;
+
+    animation: reactorCoreBreathe 3.2s ease-in-out infinite;
+
+}
+
+ 
+
+.reactor-core::before,
+
+.reactor-core::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: -13px;
+
+    border: 1px solid rgba(80, 234, 255, 0.38);
+
+    border-radius: 50%;
+
+    pointer-events: none;
+
+    z-index: -1;
+
+}
+
+ 
+
+.reactor-core::before {
+
+    animation: coreAuraExpand 2.8s ease-out infinite;
+
+}
+
+ 
+
+.reactor-core::after {
+
+    inset: -25px;
+
+    border-color: rgba(167, 123, 255, 0.28);
+
+    animation: coreAuraExpand 2.8s ease-out 1.4s infinite;
+
+}
+
+ 
+
+.core-light {
+
+    position: relative;
+
+    z-index: 1;
+
+    animation: coreSymbolCharge 2.4s ease-in-out infinite;
+
+}
+
+ 
+
+@keyframes reactorCoreBreathe {
+
+    0%, 100% {
+
+        box-shadow:
+
+            0 0 35px rgba(80, 234, 255, 0.32),
+
+            inset 0 0 18px rgba(80, 234, 255, 0.12);
+
+    }
+
+    50% {
+
+        box-shadow:
+
+            0 0 62px rgba(80, 234, 255, 0.62),
+
+            0 0 95px rgba(80, 234, 255, 0.18),
+
+            inset 0 0 28px rgba(167, 123, 255, 0.2);
+
+    }
+
+}
+
+ 
+
+@keyframes coreAuraExpand {
+
+    0% {
+
+        transform: scale(0.78);
+
+        opacity: 0.75;
+
+    }
+
+    75%, 100% {
+
+        transform: scale(1.48);
+
+        opacity: 0;
+
+    }
+
+}
+
+ 
+
+@keyframes coreSymbolCharge {
+
+    0%, 100% {
+
+        transform: scale(1);
+
+        filter: drop-shadow(0 0 8px rgba(80, 234, 255, 0.55));
+
+    }
+
+    50% {
+
+        transform: scale(1.1);
+
+        filter:
+
+            drop-shadow(0 0 12px rgba(80, 234, 255, 0.95))
+
+            drop-shadow(0 0 20px rgba(167, 123, 255, 0.5));
+
+    }
+
+}
+
+ 
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reactor-core,
+
+    .reactor-core::before,
+
+    .reactor-core::after,
+
+    .core-light {
 
         animation: none;
 
