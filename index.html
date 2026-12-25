@@ -1,403 +1,1505 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050914">
-    <title>ISOTOPE INTERFEROMETER</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G0692 — Isotope Interferometer</title>
 
-    <!-- COMMIT 16 - PROFESSIONAL SCIENTIFIC HUD -->
-    <style>
-        .game-hud {
-            gap: 12px;
-            align-items: stretch;
-        }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
 
-        .hud-panel {
-            position: relative;
-            min-height: 112px;
-            overflow: hidden;
-            padding: 18px 18px 16px;
-            border: 1px solid rgba(119, 158, 190, 0.34);
-            border-top: 2px solid rgba(80, 234, 255, 0.62);
-            background:
-                linear-gradient(135deg, rgba(80, 234, 255, 0.055), transparent 42%),
-                linear-gradient(145deg, #142337 0%, #0a1422 58%, #070e19 100%);
-            box-shadow:
-                0 10px 24px rgba(0, 0, 0, 0.2),
-                inset 0 1px 0 rgba(220, 238, 255, 0.055);
-        }
+:root {
+  --bg:#050914;
+  --panel:#0b1729;
+  --panel2:#10233b;
+  --cyan:#53eaff;
+  --blue:#3689ff;
+  --purple:#a77aff;
+  --green:#55f2b0;
+  --red:#ff5577;
+  --text:#e8f5ff;
+  --muted:#91a9c2;
+}
 
-        .hud-panel::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 42px;
-            height: 42px;
-            border-top: 1px solid rgba(80, 234, 255, 0.22);
-            border-right: 1px solid rgba(80, 234, 255, 0.22);
-            pointer-events: none;
-        }
+*{box-sizing:border-box}
 
-        .hud-panel::after {
-            content: "LIVE DATA";
-            position: absolute;
-            right: 13px;
-            bottom: 10px;
-            color: rgba(131, 150, 173, 0.52);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 7px;
-            letter-spacing: 1px;
-            pointer-events: none;
-        }
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%,#132846 0%,#050914 65%);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh;
+}
 
-        .hud-panel small {
-            color: #9db1c8;
-            font-size: 8px;
-            letter-spacing: 1.35px;
-        }
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 
-        .hud-panel strong {
-            position: relative;
-            z-index: 1;
-            margin-top: 14px;
-            color: #68eaff;
-            font-size: clamp(17px, 2vw, 23px);
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 13px rgba(80, 234, 255, 0.2);
-        }
+.app{max-width:1200px;margin:auto;padding:18px}
 
-        .hud-panel:nth-child(2) {
-            border-top-color: rgba(167, 123, 255, 0.72);
-        }
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:16px
+}
 
-        .hud-panel:nth-child(2) strong {
-            color: #c2a5ff;
-            text-shadow: 0 0 13px rgba(167, 123, 255, 0.2);
-        }
+.logo{
+  font-family:Orbitron,sans-serif;
+  font-weight:800;
+  letter-spacing:2px;
+  font-size:clamp(16px,3vw,24px)
+}
 
-        .hud-panel:nth-child(3) {
-            border-top-color: rgba(255, 189, 99, 0.72);
-        }
+.logo span{color:var(--cyan)}
+.sub{font-size:12px;letter-spacing:3px;color:var(--muted)}
 
-        .hud-panel:nth-child(3) strong {
-            color: #ffd08a;
-            text-shadow: 0 0 13px rgba(255, 189, 99, 0.16);
-            font-variant-numeric: tabular-nums;
-        }
+.status{
+  border:1px solid #1c4563;
+  background:#0b2033;
+  padding:8px 13px;
+  border-radius:20px;
+  color:var(--green);
+  font-size:12px;
+  letter-spacing:2px
+}
 
-        .hud-panel:nth-child(4) {
-            border-top-color: rgba(82, 255, 176, 0.68);
-        }
+.screen{display:none}
+.screen.active{display:block}
 
-        .hud-panel:nth-child(4) strong {
-            color: #75ffc0;
-            font-size: clamp(14px, 1.7vw, 19px);
-            letter-spacing: 0.8px;
-        }
+.panel{
+  background:linear-gradient(145deg,rgba(14,31,52,.97),rgba(5,14,28,.98));
+  border:1px solid #1b3b59;
+  border-radius:17px;
+  padding:clamp(18px,4vw,34px);
+  box-shadow:0 20px 70px #0007;
+}
 
-        .gauge-track {
-            position: relative;
-            height: 8px;
-            margin-top: 13px;
-            border: 1px solid rgba(145, 171, 198, 0.18);
-            background:
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(160, 183, 205, 0.14) 0,
-                    rgba(160, 183, 205, 0.14) 1px,
-                    transparent 1px,
-                    transparent 10%
-                ),
-                #17283b;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-        }
+.hero{text-align:center;padding:45px 20px}
 
-        .gauge-fill {
-            position: relative;
-            background: linear-gradient(90deg, #36c99b, #72ffc1);
-            box-shadow: 0 0 12px rgba(82, 255, 176, 0.42);
-        }
+.eyebrow{
+  color:var(--cyan);
+  font-family:Orbitron,sans-serif;
+  font-size:11px;
+  letter-spacing:4px
+}
 
-        .hud-panel:first-child::after {
-            content: "LIMIT 100%";
-        }
+h1{
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(25px,5vw,48px);
+  line-height:1.25;
+  margin:15px 0
+}
 
-        .hud-panel:nth-child(2)::after {
-            content: "WAVE DATA";
-        }
+h1 span{color:var(--cyan)}
 
-        .hud-panel:nth-child(3)::after {
-            content: "ELAPSED";
-        }
+.description{
+  max-width:650px;
+  margin:0 auto 25px;
+  color:#a9bfd5;
+  font-size:18px;
+  line-height:1.5
+}
 
-        .hud-panel:nth-child(4)::after {
-            content: "SYSTEM";
-        }
+.btn{
+  border:1px solid #28618a;
+  background:linear-gradient(120deg,#123b5b,#145b78);
+  color:white;
+  padding:12px 22px;
+  border-radius:9px;
+  font-family:Orbitron,sans-serif;
+  font-size:12px;
+  letter-spacing:1px;
+  transition:.2s;
+  margin:5px;
+}
 
-        @media (max-width: 550px) {
-            .hud-panel {
-                min-height: 104px;
-                padding: 14px 12px 13px;
-            }
+.btn:hover{
+  transform:translateY(-2px);
+  border-color:var(--cyan);
+  box-shadow:0 0 20px #42dfff35
+}
 
-            .hud-panel strong {
-                margin-top: 11px;
-            }
+.btn:disabled{
+  cursor:not-allowed;
+  opacity:.5;
+  transform:none;
+  box-shadow:none
+}
 
-            .hud-panel::after {
-                right: 8px;
-                bottom: 7px;
-                font-size: 6px;
-            }
-        }
+.btn.primary{
+  background:linear-gradient(120deg,#087c9b,#256bd1);
+  border-color:var(--cyan)
+}
 
-        @media (prefers-reduced-motion: reduce) {
-            .hud-panel,
-            .gauge-fill {
-                transition: none;
-            }
-        }
-    </style>
+.btn.danger{background:#542039;border-color:#a43d60}
+.btn.secondary{background:#13243a;border-color:#304c68}
+
+.features{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:28px
+}
+
+.feature{
+  padding:16px;
+  background:#0a1a2b;
+  border:1px solid #1a3a54;
+  border-radius:10px
+}
+
+.feature strong{
+  display:block;
+  color:var(--cyan);
+  font-family:Orbitron;
+  font-size:11px;
+  margin-bottom:7px
+}
+
+.feature span{color:var(--muted);font-size:14px}
+
+.section-title{
+  font-family:Orbitron;
+  font-size:19px;
+  letter-spacing:2px;
+  margin:0 0 20px
+}
+
+.level-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px
+}
+
+.level-card{
+  background:#0a192b;
+  border:1px solid #23415b;
+  border-radius:12px;
+  padding:20px;
+  min-height:150px
+}
+
+.level-card h3{
+  font-family:Orbitron;
+  color:var(--cyan);
+  font-size:15px
+}
+
+.level-card p{color:var(--muted);font-size:14px}
+.level-card .btn{width:100%;margin:5px 0 0}
+.locked{opacity:.45}
+
+.game-panel{padding:15px}
+
+.hud{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  margin-bottom:12px
+}
+
+.hud-item{
+  background:#08182a;
+  border:1px solid #1d3c58;
+  border-radius:9px;
+  padding:10px
+}
+
+.hud-label{font-size:10px;color:var(--muted);letter-spacing:2px}
+
+.hud-value{
+  font-family:Orbitron;
+  font-size:18px;
+  margin-top:5px;
+  color:var(--cyan)
+}
+
+.bar{
+  height:7px;
+  background:#172a40;
+  border-radius:10px;
+  margin-top:8px;
+  overflow:hidden
+}
+
+.bar-fill{
+  height:100%;
+  width:0%;
+  background:var(--cyan);
+  transition:width .15s
+}
+
+.pressure-fill{
+  background:linear-gradient(90deg,#4ee6ae,#ffcf60,#ff456c)
+}
+
+canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  border:1px solid #244765;
+  border-radius:12px;
+  background:#061222;
+  touch-action:none
+}
+
+.game-controls{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:12px
+}
+
+.control-hint{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6
+}
+
+.control-hint b{color:var(--cyan)}
+
+.phase-controls{display:flex;align-items:center;gap:8px}
+
+.small-btn{
+  background:#102b42;
+  color:var(--cyan);
+  border:1px solid #2a5975;
+  border-radius:7px;
+  padding:8px 13px
+}
+
+.message{
+  margin-top:12px;
+  background:#0b2033;
+  border:1px solid #24506a;
+  padding:11px;
+  border-radius:9px;
+  color:#bceeff;
+  text-align:center
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:#020711d9;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:100
+}
+
+.modal.show{display:flex}
+
+.modal-box{
+  max-width:480px;
+  width:100%;
+  text-align:center;
+  background:#0c1c30;
+  border:1px solid #347294;
+  border-radius:16px;
+  padding:30px;
+  box-shadow:0 20px 70px #000b
+}
+
+.modal-box h2{font-family:Orbitron;color:var(--cyan)}
+.modal-box p{color:#b1c7dc;line-height:1.5}
+
+.setting-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid #203b54
+}
+
+footer{
+  text-align:center;
+  color:#506981;
+  font-size:12px;
+  letter-spacing:2px;
+  padding:20px
+}
+
+@media(max-width:650px){
+  .app{padding:10px}
+  .features{grid-template-columns:1fr}
+  .hud{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:30px 12px}
+  .game-controls{justify-content:center}
+  .control-hint{width:100%;text-align:center}
+}
+</style>
 </head>
 
 <body>
-<div id="app">
 
-    <!-- MAIN MENU -->
-    <main class="main-container">
-        <section class="hero-section">
-            <div class="classification">
-                <span></span>
-                CLASSIFIED RESEARCH PROGRAM
-            </div>
+<div class="app">
 
-            <h2>
-                CONTROL<br>
-                THE <span>UNSTABLE.</span>
-            </h2>
+<header>
+  <div>
+    <div class="logo">G0692 <span>INTERFEROMETER</span></div>
+    <div class="sub">ISOTOPE RESEARCH DIVISION</div>
+  </div>
+  <div class="status" id="systemStatus">SYSTEM ONLINE</div>
+</header>
 
-            <p>
-                Operate advanced isotope interferometer systems.
-                Manipulate wave interference, stabilize particle
-                streams and prevent critical reactor failure.
-            </p>
+<section id="homeScreen" class="screen active">
+  <div class="panel hero">
+    <div class="eyebrow">HALF-LIFE INTERFEROMETER PROJECT</div>
+    <h1>CONTROL THE <span>RIPPLE.</span><br>PROTECT THE CORE.</h1>
 
-            <div class="hero-buttons">
-                <button id="startButton">
-                    INITIALIZE MISSION <span>↗</span>
-                </button>
-                <button id="briefingButton">
-                    MISSION BRIEFING
-                </button>
-            </div>
+    <p class="description">
+      Operate wave-splitter systems, cancel destructive energy ripples
+      and keep the cyclotron containment pressure below its critical redline.
+    </p>
 
-            <div class="mission-details">
-                <div>
-                    <small>MISSION CODE</small>
-                    <strong>G0692-IX</strong>
-                </div>
-                <div>
-                    <small>LOCATION</small>
-                    <strong>CYCLotron-07</strong>
-                </div>
-                <div>
-                    <small>THREAT LEVEL</small>
-                    <strong class="threat">MODERATE</strong>
-                </div>
-            </div>
-        </section>
+    <button class="btn primary" onclick="showLevels()">START MISSION</button>
+    <button class="btn secondary" onclick="showSettings()">SETTINGS</button>
+    <button class="btn secondary" onclick="showHow()">HOW TO PLAY</button>
 
-        <section class="reactor-section">
-            <div class="reactor-heading">
-                <span>REACTOR CORE / 01</span>
-                <span class="live">LIVE MONITOR</span>
-            </div>
+    <div class="features">
+      <div class="feature">
+        <strong>01 / ALIGN</strong>
+        <span>Move the wave-splitter into the correct channel.</span>
+      </div>
 
-            <div class="reactor-display">
-                <div class="reactor-ring ring-one"></div>
-                <div class="reactor-ring ring-two"></div>
-                <div class="reactor-ring ring-three"></div>
-                <div class="reactor-core">
-                    <div class="core-light">Ω</div>
-                </div>
-            </div>
+      <div class="feature">
+        <strong>02 / CANCEL</strong>
+        <span>Adjust phase to cancel destructive ripples.</span>
+      </div>
 
-            <div class="reactor-readings">
-                <div>
-                    <small>CORE STATUS</small>
-                    <strong>STANDBY</strong>
-                </div>
-                <div>
-                    <small>ENERGY OUTPUT</small>
-                    <strong>00.00 GW</strong>
-                </div>
-            </div>
-        </section>
-    </main>
+      <div class="feature">
+        <strong>03 / SURVIVE</strong>
+        <span>Avoid particle trails and prevent pressure overload.</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- LEVEL SELECTION -->
-    <section id="levelSelectScreen" class="level-select-screen hidden">
-        <div class="level-header">
-            <div>
-                <span class="section-label">MISSION CONTROL / G0692</span>
-                <h2>SELECT YOUR <span>MISSION</span></h2>
-                <p>Choose an interferometer research operation.</p>
-            </div>
-            <button id="backToMenuButton" class="back-button">
-                ← MAIN MENU
-            </button>
+<section id="levelScreen" class="screen">
+  <div class="panel">
+    <h2 class="section-title">MISSION SELECT</h2>
+    <p style="color:var(--muted)">Complete each mission to unlock the next one.</p>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="btn secondary" onclick="showHome()">BACK TO HOME</button>
+  </div>
+</section>
+
+<section id="settingsScreen" class="screen">
+  <div class="panel">
+    <h2 class="section-title">SYSTEM SETTINGS</h2>
+
+    <div class="setting-row">
+      <span>Visual effects</span>
+      <input type="checkbox" id="effectsToggle" checked>
+    </div>
+
+    <div class="setting-row">
+      <span>Show control hints</span>
+      <input type="checkbox" id="hintsToggle" checked>
+    </div>
+
+    <button class="btn primary" onclick="showHome()">SAVE & BACK</button>
+  </div>
+</section>
+
+<section id="howScreen" class="screen">
+  <div class="panel">
+    <h2 class="section-title">HOW TO PLAY</h2>
+
+    <p><b style="color:var(--cyan)">A / D or LEFT / RIGHT:</b> Move the wave-splitter.</p>
+    <p><b style="color:var(--cyan)">Q / E:</b> Adjust the counter-wave phase.</p>
+    <p><b style="color:var(--cyan)">SPACE:</b> Stabilize pressure (cooldown applies).</p>
+    <p><b style="color:var(--cyan)">MOUSE:</b> Drag the splitter horizontally.</p>
+    <p><b style="color:var(--cyan)">ESC:</b> Pause or resume the mission.</p>
+
+    <p>
+      Move the splitter into the green alignment zone.
+      Match the phase indicator to the target phase.
+      Hold alignment until the destructive ripple is cancelled.
+    </p>
+
+    <p>
+      Avoid particle trails. Collisions increase pressure.
+      If pressure reaches 100%, the mission fails.
+    </p>
+
+    <button class="btn primary" onclick="showHome()">GOT IT</button>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen">
+  <div class="panel game-panel">
+
+    <div class="hud">
+      <div class="hud-item">
+        <div class="hud-label">MISSION</div>
+        <div class="hud-value" id="hudLevel">LEVEL 01</div>
+      </div>
+
+      <div class="hud-item">
+        <div class="hud-label">CANCELLATIONS</div>
+        <div class="hud-value" id="hudScore">0 / 8</div>
+      </div>
+
+      <div class="hud-item">
+        <div class="hud-label">TIME LEFT</div>
+        <div class="hud-value" id="hudTime">90</div>
+      </div>
+
+      <div class="hud-item">
+        <div class="hud-label">CORE PRESSURE</div>
+        <div class="hud-value" id="hudPressure">0%</div>
+        <div class="bar">
+          <div class="bar-fill pressure-fill" id="pressureBar"></div>
         </div>
+      </div>
+    </div>
 
-        <div class="level-grid">
-            <article class="level-card level-one">
-                <div class="level-art">
-                    <span class="level-number">01</span>
-                    <span class="level-status">AVAILABLE</span>
-                    <div class="level-orb">Ω</div>
-                </div>
-                <div class="level-content">
-                    <span class="level-category">CALIBRATION PROTOCOL</span>
-                    <h3>CALIBRATION CHAMBER</h3>
-                    <p>
-                        Master basic interferometer alignment.
-                        Learn to cancel destructive ripples
-                        inside controlled cyclotron channels.
-                    </p>
-                    <div class="level-stats">
-                        <span>DIFFICULTY <strong>EASY</strong></span>
-                        <span>ENVIRONMENT <strong>STABLE</strong></span>
-                    </div>
-                    <button class="level-play-button" data-level="1">
-                        ENTER CHAMBER ↗
-                    </button>
-                </div>
-            </article>
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-            <article class="level-card level-two locked">
-                <div class="level-art">
-                    <span class="level-number">02</span>
-                    <span class="level-status">LOCKED</span>
-                    <div class="level-orb">Ψ</div>
-                </div>
-                <div class="level-content">
-                    <span class="level-category">CRITICAL DECAY PROTOCOL</span>
-                    <h3>CRITICAL DECAY</h3>
-                    <p>
-                        Control moving particle trails and
-                        stabilize multiple interference
-                        channels under critical pressure.
-                    </p>
-                    <div class="level-stats">
-                        <span>DIFFICULTY <strong>MEDIUM</strong></span>
-                        <span>ENVIRONMENT <strong>UNSTABLE</strong></span>
-                    </div>
-                    <button class="level-play-button" data-level="2" disabled>
-                        COMPLETE LEVEL 01 FIRST
-                    </button>
-                </div>
-            </article>
-        </div>
-    </section>
+    <div class="game-controls">
+      <div class="control-hint" id="controlHints">
+        <b>A / D</b> Move splitter ·
+        <b>Q / E</b> Phase ·
+        <b>SPACE</b> Stabilize ·
+        <b>ESC</b> Pause
+      </div>
 
-    <!-- GAMEPLAY -->
-    <section id="gameScreen" class="game-screen hidden">
-        <header class="game-topbar">
-            <div>
-                <span class="section-label">G0692 / LIVE OPERATION</span>
-                <h2>CALIBRATION <span>CHAMBER</span></h2>
-            </div>
-            <div class="game-controls">
-                <button id="pauseButton">Ⅱ PAUSE</button>
-                <button id="restartButton">↻ RESTART</button>
-                <button id="exitGameButton">✕ EXIT</button>
-            </div>
-        </header>
+      <div class="phase-controls">
+        <button class="small-btn" onclick="adjustPhase(-1)">− PHASE</button>
+        <button class="small-btn" onclick="adjustPhase(1)">+ PHASE</button>
+      </div>
+    </div>
 
-        <div class="game-hud">
-            <div class="hud-panel">
-                <small>REACTOR PRESSURE</small>
-                <strong id="pressureValue">24%</strong>
-                <div class="gauge-track">
-                    <div id="pressureBar" class="gauge-fill"></div>
-                </div>
-            </div>
+    <div class="message" id="gameMessage">
+      ALIGN THE SPLITTER WITH THE GREEN CHANNEL.
+    </div>
 
-            <div class="hud-panel">
-                <small>INTERFERENCE</small>
-                <strong id="interferenceValue">100%</strong>
-            </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn secondary" onclick="pauseGame()">PAUSE</button>
+      <button class="btn secondary" onclick="restartLevel()">RESTART</button>
+      <button class="btn secondary" onclick="showLevels()">EXIT MISSION</button>
+    </div>
 
-            <div class="hud-panel">
-                <small>MISSION TIME</small>
-                <strong id="timerValue">00:00</strong>
-            </div>
+  </div>
+</section>
 
-            <div class="hud-panel">
-                <small>CHAMBER STATUS</small>
-                <strong id="chamberStatus">STABLE</strong>
-            </div>
-        </div>
-
-        <div class="chamber-layout">
-            <div class="chamber-heading">
-                <span>EXPERIMENTAL CONTAINMENT UNIT / 01</span>
-                <span class="live">LIVE SIMULATION</span>
-            </div>
-
-            <div class="canvas-wrapper">
-                <canvas id="gameCanvas" width="1000" height="520">
-                    Your browser does not support HTML5 Canvas.
-                </canvas>
-            </div>
-
-            <div class="chamber-instructions">
-                <div>
-                    <strong>OBJECTIVE</strong>
-                    <p>Align the wave-splitter to cancel destructive ripples.</p>
-                </div>
-                <div>
-                    <strong>CONTROLS</strong>
-                    <p>Use LEFT and RIGHT arrow keys or the controls below.</p>
-                </div>
-            </div>
-
-            <div class="splitter-controls">
-                <button id="moveLeftButton">← SHIFT LEFT</button>
-                <button id="moveRightButton">SHIFT RIGHT →</button>
-            </div>
-        </div>
-
-        <!-- RESULT / PAUSE OVERLAY -->
-        <div id="gameOverlay" class="game-overlay hidden">
-            <div class="overlay-panel">
-                <span class="section-label">MISSION G0692</span>
-                <h2 id="overlayTitle">SIMULATION PAUSED</h2>
-                <p id="overlayMessage">
-                    The chamber is temporarily suspended.
-                </p>
-                <button id="overlayActionButton">
-                    RESUME MISSION
-                </button>
-                <button id="backHomeButton" class="hidden" type="button">
-                    BACK TO HOME
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- NOTIFICATION -->
-    <div id="gameNotification" class="game-notification"></div>
-
-    <!-- FOOTER -->
-    <footer>
-        <span>ISOTOPE RESEARCH INITIATIVE</span>
-        <span>ALL SYSTEMS NOMINAL · 2026</span>
-    </footer>
+<footer>G0692 • ISOTOPE INTERFEROMETER • RESEARCH SYSTEMS</footer>
 </div>
 
-<script src="script.js"></script>
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle">MISSION PAUSED</h2>
+    <p id="modalText">The simulation is paused.</p>
+    <div id="modalButtons"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* G0692 ISOTOPE INTERFEROMETER
+   Five levels | Canvas simulation | Wave cancellation
+*/
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const levels = [
+  {
+    name:"Calibration Chamber",
+    difficulty:"EASY",
+    goal:8,
+    time:100,
+    speed:1,
+    pressure:2.5,
+    lanes:1,
+    obstacles:false,
+    phaseRange:2
+  },
+  {
+    name:"Ripple Passage",
+    difficulty:"EASY",
+    goal:10,
+    time:105,
+    speed:1.15,
+    pressure:3,
+    lanes:1,
+    obstacles:true,
+    phaseRange:2
+  },
+  {
+    name:"Dual Channel",
+    difficulty:"MEDIUM",
+    goal:12,
+    time:115,
+    speed:1.35,
+    pressure:3.5,
+    lanes:2,
+    obstacles:true,
+    phaseRange:3
+  },
+  {
+    name:"Decay Corridor",
+    difficulty:"MEDIUM",
+    goal:14,
+    time:125,
+    speed:1.6,
+    pressure:4,
+    lanes:2,
+    obstacles:true,
+    phaseRange:3
+  },
+  {
+    name:"Critical Redline",
+    difficulty:"HARD",
+    goal:18,
+    time:145,
+    speed:1.9,
+    pressure:4.7,
+    lanes:3,
+    obstacles:true,
+    phaseRange:4
+  }
+];
+
+let unlocked = 1;
+let currentLevel = 0;
+let game = null;
+let raf = 0;
+let lastFrame = 0;
+let keys = {};
+let dragging = false;
+let screen = "home";
+let effects = true;
+
+/* SCREEN MANAGEMENT */
+
+function switchScreen(name) {
+  stopLoop();
+
+  document.querySelectorAll(".screen").forEach(s => {
+    s.classList.remove("active");
+  });
+
+  $(name + "Screen").classList.add("active");
+
+  screen = name;
+
+  $("systemStatus").textContent =
+    name === "game" ? "SIMULATION ACTIVE" : "SYSTEM ONLINE";
+}
+
+function showHome() {
+  hideModal();
+  keys = {};
+  dragging = false;
+  switchScreen("home");
+}
+
+function showLevels() {
+  hideModal();
+  keys = {};
+  dragging = false;
+  renderLevels();
+  switchScreen("level");
+}
+
+function showSettings() {
+  hideModal();
+  switchScreen("settings");
+}
+
+function showHow() {
+  hideModal();
+  switchScreen("how");
+}
+
+/* LEVEL SELECTION */
+
+function renderLevels() {
+  const grid = $("levelGrid");
+  grid.innerHTML = "";
+
+  levels.forEach((l, i) => {
+    const open = i < unlocked;
+
+    const card = document.createElement("div");
+    card.className = "level-card" + (open ? "" : " locked");
+
+    card.innerHTML = `
+      <div style="font-size:11px;color:#829bb4;letter-spacing:2px">
+        MISSION 0${i + 1}
+      </div>
+
+      <h3>${l.name}</h3>
+
+      <p>${l.difficulty} · ${l.goal} cancellations</p>
+
+      <p>
+        ${l.lanes} energy channel${l.lanes > 1 ? "s" : ""}
+        · ${l.obstacles ? "Particle trails" : "Basic calibration"}
+      </p>
+
+      <button class="btn ${open ? "primary" : "secondary"}"
+        ${open ? "" : "disabled"}>
+        ${open ? "START LEVEL" : "LOCKED"}
+      </button>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => {
+      if (open) startLevel(i);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+/* START LEVEL - FIXED */
+
+function startLevel(index) {
+
+  // Check level number
+  if (index < 0 || index >= levels.length) return;
+
+  // Close any existing popup first
+  hideModal();
+
+  // Stop previous animation
+  stopLoop();
+
+  // Reset controls
+  keys = {};
+  dragging = false;
+
+  // Initialize selected level
+  currentLevel = index;
+  game = createGame(levels[index]);
+
+  // Change screen
+  switchScreen("game");
+
+  // Update HUD
+  updateHUD();
+
+  // Draw initial game frame
+  draw();
+
+  // Reset frame timing
+  lastFrame = performance.now();
+
+  // Start one fresh animation loop
+  raf = requestAnimationFrame(loop);
+}
+
+/* CREATE GAME */
+
+function createGame(config) {
+  return {
+    config,
+    running:true,
+    paused:false,
+    ended:false,
+    won:false,
+    score:0,
+    time:config.time,
+    pressure:12,
+    splitterX:480,
+    phase:0,
+    targetPhase:0,
+    targetX:480,
+    align:0,
+    stabilizeCooldown:0,
+    waveTime:0,
+    spawnTimer:1.5,
+    particles:[],
+    sparks:[],
+    flash:0,
+    lane:0,
+    collisionCooldown:0,
+    lastMessage:"ALIGN THE SPLITTER WITH THE GREEN CHANNEL."
+  };
+}
+
+/* GAME LOOP */
+
+function stopLoop() {
+  if (raf) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+}
+
+function loop(timestamp) {
+  if (!game || !game.running || game.paused || game.ended) return;
+
+  const dt = Math.min((timestamp - lastFrame) / 1000, .035);
+
+  lastFrame = timestamp;
+
+  update(dt);
+  draw();
+  updateHUD();
+
+  if (game && game.running && !game.paused && !game.ended) {
+    raf = requestAnimationFrame(loop);
+  } else {
+    raf = 0;
+  }
+}
+
+/* UPDATE GAME */
+
+function update(dt) {
+  const g = game;
+  const c = g.config;
+
+  g.time -= dt;
+  g.waveTime += dt;
+
+  g.stabilizeCooldown = Math.max(0, g.stabilizeCooldown - dt);
+  g.collisionCooldown = Math.max(0, g.collisionCooldown - dt);
+  g.flash = Math.max(0, g.flash - dt);
+
+  // Movement
+  let move = 0;
+
+  if (keys.ArrowLeft || keys.KeyA) move--;
+  if (keys.ArrowRight || keys.KeyD) move++;
+
+  g.splitterX += move * 360 * dt;
+  g.splitterX = clamp(g.splitterX, 90, 870);
+
+  // Phase controls
+  if (keys.KeyQ) g.phase -= dt * 1.8;
+  if (keys.KeyE) g.phase += dt * 1.8;
+
+  g.phase = normalizePhase(g.phase);
+
+  // Natural pressure
+  g.pressure += c.pressure * dt;
+
+  // Particle spawning
+  if (c.obstacles) {
+    g.spawnTimer -= dt;
+
+    if (g.spawnTimer <= 0) {
+      spawnParticle();
+      g.spawnTimer = Math.max(.65, 2.15 - c.speed * .42);
+    }
+  }
+
+  // Particle movement and collision
+  for (let i = g.particles.length - 1; i >= 0; i--) {
+    const p = g.particles[i];
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+
+    if (
+      p.life <= 0 ||
+      p.x < 40 ||
+      p.x > 920 ||
+      p.y < 60 ||
+      p.y > 500
+    ) {
+      g.particles.splice(i, 1);
+      continue;
+    }
+
+    const laneY = laneCenter(p.lane);
+
+    const hit =
+      Math.abs(p.x - g.splitterX) < 34 &&
+      Math.abs(p.y - laneY) < 37;
+
+    if (hit && g.collisionCooldown <= 0) {
+      g.pressure += 12;
+      g.collisionCooldown = .75;
+      g.align = 0;
+      g.flash = .25;
+      g.lastMessage = "PARTICLE COLLISION! PRESSURE INCREASED.";
+
+      g.particles.splice(i, 1);
+    }
+  }
+
+  // Target alignment
+  const targetDistance = Math.abs(g.splitterX - g.targetX);
+
+  const phaseDifference = Math.abs(
+    shortestAngle(g.phase, g.targetPhase)
+  );
+
+  const positionOK = targetDistance < 42;
+  const phaseOK = phaseDifference < .24;
+
+  if (positionOK && phaseOK) {
+    g.align += dt;
+    g.pressure = Math.max(0, g.pressure - 5 * dt);
+
+    g.lastMessage = "INTERFERENCE ALIGNED — HOLD POSITION!";
+
+    if (g.align >= 1.45) {
+      g.score++;
+      g.align = 0;
+
+      g.pressure = Math.max(0, g.pressure - 8);
+      g.flash = .65;
+
+      addSparks(g.targetX, laneCenter(g.lane));
+
+      nextTarget();
+
+      g.lastMessage = "RIPPLE CANCELLED! GREAT WORK.";
+
+      if (g.score >= c.goal) {
+        endGame(true);
+        return;
+      }
+    }
+  } else {
+    g.align = Math.max(0, g.align - dt * .7);
+
+    if (!positionOK) {
+      g.lastMessage = "MOVE THE SPLITTER INTO THE GREEN ZONE.";
+    } else {
+      g.lastMessage = "ADJUST PHASE TO MATCH THE TARGET.";
+    }
+  }
+
+  // Failure conditions
+  if (g.pressure >= 100) {
+    endGame(false, "CRITICAL PRESSURE REDLINE REACHED.");
+    return;
+  }
+
+  if (g.time <= 0) {
+    endGame(false, "TIME LIMIT EXCEEDED.");
+    return;
+  }
+
+  updateSparks(dt);
+}
+
+/* TARGET */
+
+function nextTarget() {
+  const g = game;
+  const c = g.config;
+
+  g.lane = Math.floor(Math.random() * c.lanes);
+
+  const margin = 130;
+
+  g.targetX = margin + Math.random() * (canvas.width - margin * 2);
+
+  g.targetPhase = normalizePhase(
+    (Math.floor(Math.random() * 9) - 4) * .42
+  );
+
+  if (Math.abs(g.targetX - g.splitterX) < 110) {
+    g.targetX = g.targetX < 480 ? 700 : 260;
+  }
+}
+
+/* PARTICLES */
+
+function spawnParticle() {
+  const g = game;
+  const c = g.config;
+
+  const lane = Math.floor(Math.random() * c.lanes);
+  const fromLeft = Math.random() > .5;
+
+  g.particles.push({
+    x:fromLeft ? 35 : 925,
+    y:laneCenter(lane) + (Math.random() - .5) * 22,
+    vx:(fromLeft ? 1 : -1) * (115 + c.speed * 55),
+    vy:(Math.random() - .5) * 18,
+    lane,
+    life:5.5 + Math.random() * 2,
+    size:7 + Math.random() * 5,
+    pulse:Math.random() * 6
+  });
+}
+
+function addSparks(x, y) {
+  for (let i = 0; i < 16; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 40 + Math.random() * 110;
+
+    game.sparks.push({
+      x,
+      y,
+      vx:Math.cos(a) * s,
+      vy:Math.sin(a) * s,
+      life:.7
+    });
+  }
+}
+
+function updateSparks(dt) {
+  for (let i = game.sparks.length - 1; i >= 0; i--) {
+    const p = game.sparks[i];
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+
+    if (p.life <= 0) {
+      game.sparks.splice(i, 1);
+    }
+  }
+}
+
+function laneCenter(lane) {
+  const count = game ? game.config.lanes : 1;
+  const areaTop = 125;
+  const areaBottom = 420;
+
+  return areaTop + (lane + .5) * (areaBottom - areaTop) / count;
+}
+
+/* CONTROLS */
+
+function stabilize() {
+  if (!game || game.paused || game.ended || game.stabilizeCooldown > 0) return;
+
+  game.pressure = Math.max(0, game.pressure - 17);
+  game.stabilizeCooldown = 8;
+
+  game.lastMessage = "PRESSURE STABILIZED. COOLDOWN: 8 SECONDS.";
+}
+
+function adjustPhase(direction) {
+  if (!game || game.paused || game.ended) return;
+
+  game.phase = normalizePhase(game.phase + direction * .18);
+}
+
+function normalizePhase(v) {
+  while (v > Math.PI) v -= Math.PI * 2;
+  while (v < -Math.PI) v += Math.PI * 2;
+
+  return v;
+}
+
+function shortestAngle(a, b) {
+  return normalizePhase(a - b);
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+/* HUD */
+
+function updateHUD() {
+  if (!game) return;
+
+  $("hudLevel").textContent = "LEVEL 0" + (currentLevel + 1);
+
+  $("hudScore").textContent =
+    game.score + " / " + game.config.goal;
+
+  $("hudTime").textContent = Math.max(0, Math.ceil(game.time));
+
+  $("hudPressure").textContent =
+    Math.ceil(game.pressure) + "%";
+
+  $("pressureBar").style.width =
+    clamp(game.pressure, 0, 100) + "%";
+
+  $("gameMessage").textContent = game.lastMessage;
+
+  $("controlHints").style.display =
+    $("hintsToggle").checked ? "block" : "none";
+}
+
+/* DRAW GAME */
+
+function draw() {
+  if (!game) return;
+
+  const g = game;
+  const c = g.config;
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Background
+  ctx.fillStyle = "#061222";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = "#142b43";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < w; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < h; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Central containment ring
+  ctx.save();
+
+  ctx.translate(480, 270);
+  ctx.strokeStyle = "#1a4a69";
+  ctx.lineWidth = 2;
+
+  for (let r of [115, 145, 175]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#246184";
+  ctx.setLineDash([5, 12]);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 198, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Energy channels
+  const laneHeight = 295 / c.lanes;
+
+  for (let i = 0; i < c.lanes; i++) {
+    const y = laneCenter(i);
+
+    ctx.fillStyle = "#091c30";
+    ctx.fillRect(45, y - laneHeight * .35, 870, laneHeight * .7);
+
+    ctx.strokeStyle = "#285371";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(45, y - laneHeight * .35, 870, laneHeight * .7);
+
+    ctx.fillStyle = "#63839d";
+    ctx.font = "12px Orbitron";
+    ctx.fillText("ENERGY CHANNEL " + (i + 1), 58, y - laneHeight * .35 - 9);
+
+    // Energy waves
+    for (let k = 0; k < 4; k++) {
+      const waveX = (g.waveTime * 125 * c.speed + k * 230) % 920;
+
+      ctx.strokeStyle = "rgba(66,203,255,.35)";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+
+      for (let xx = 0; xx < 70; xx += 4) {
+        const yy = y + Math.sin((xx + waveX) * .09 + g.waveTime * 3) * 10;
+
+        if (xx === 0) {
+          ctx.moveTo(45 + waveX + xx, yy);
+        } else {
+          ctx.lineTo(45 + waveX + xx, yy);
+        }
+      }
+
+      ctx.stroke();
+    }
+  }
+
+  // Target alignment zone
+  const ty = laneCenter(g.lane);
+
+  ctx.save();
+
+  ctx.fillStyle = "rgba(65,255,177,.12)";
+  ctx.strokeStyle = "#55f2b0";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 5]);
+
+  ctx.fillRect(g.targetX - 42, ty - 38, 84, 76);
+  ctx.strokeRect(g.targetX - 42, ty - 38, 84, 76);
+
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#55f2b0";
+  ctx.font = "12px Orbitron";
+  ctx.textAlign = "center";
+  ctx.fillText("TARGET", g.targetX, ty - 49);
+
+  ctx.restore();
+
+  // Destructive ripple
+  const rippleX = 45 + ((g.waveTime * 105 * c.speed) % 870);
+
+  ctx.strokeStyle = "rgba(255,89,125,.8)";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(rippleX, ty - 24);
+  ctx.quadraticCurveTo(rippleX + 15, ty, rippleX, ty + 24);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ff6686";
+  ctx.font = "12px Rajdhani";
+
+  ctx.fillText(
+    "DESTRUCTIVE RIPPLE",
+    Math.min(820, rippleX + 15),
+    ty - 31
+  );
+
+  // Particle trails
+  g.particles.forEach(p => {
+    ctx.save();
+
+    ctx.globalAlpha = clamp(p.life / 1.3, 0, 1);
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = "#ffb45f";
+    ctx.fillStyle = "#ffd17d";
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ff8c58";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x - p.vx * .18, p.y - p.vy * .18);
+    ctx.stroke();
+
+    ctx.restore();
+  });
+
+  // Wave splitter
+  ctx.save();
+
+  ctx.translate(g.splitterX, ty);
+  ctx.shadowBlur = 22;
+  ctx.shadowColor = "#50eaff";
+
+  ctx.fillStyle = "#1a5775";
+  ctx.strokeStyle = "#50eaff";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(-20, -30);
+  ctx.lineTo(20, -30);
+  ctx.lineTo(12, 0);
+  ctx.lineTo(20, 30);
+  ctx.lineTo(-20, 30);
+  ctx.lineTo(-12, 0);
+  ctx.closePath();
+
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#baf8ff";
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Splitter position meter
+  ctx.fillStyle = "#8aa9c1";
+  ctx.font = "13px Rajdhani";
+  ctx.fillText("SPLITTER POSITION", 45, 485);
+
+  ctx.fillStyle = "#18354c";
+  ctx.fillRect(45, 495, 870, 8);
+
+  ctx.fillStyle = "#50eaff";
+  ctx.fillRect(45, 495, g.splitterX - 45, 8);
+
+  ctx.fillStyle = "#55f2b0";
+  ctx.fillRect(g.targetX - 42, 492, 84, 14);
+
+  // Phase meter
+  ctx.fillStyle = "#8aa9c1";
+  ctx.fillText("PHASE MATCH", 45, 525);
+
+  ctx.fillStyle = "#18354c";
+  ctx.fillRect(145, 516, 280, 8);
+
+  const diff = Math.abs(shortestAngle(g.phase, g.targetPhase));
+  const phaseQuality = clamp(1 - diff / Math.PI, 0, 1);
+
+  ctx.fillStyle = diff < .24 ? "#55f2b0" : "#a77aff";
+  ctx.fillRect(145, 516, 280 * phaseQuality, 8);
+
+  ctx.fillStyle = "#b7d4e8";
+  ctx.fillText("YOUR PHASE " + g.phase.toFixed(2), 450, 525);
+  ctx.fillText("TARGET " + g.targetPhase.toFixed(2), 610, 525);
+
+  // Cancellation progress
+  ctx.fillStyle = "#8aa9c1";
+  ctx.fillText("CANCELLATION", 760, 485);
+
+  ctx.fillStyle = "#18354c";
+  ctx.fillRect(760, 495, 155, 8);
+
+  ctx.fillStyle = "#55f2b0";
+  ctx.fillRect(760, 495, 155 * clamp(g.align / 1.45, 0, 1), 8);
+
+  // Visual effects
+  if (effects) {
+    g.sparks.forEach(p => {
+      ctx.globalAlpha = clamp(p.life / .7, 0, 1);
+      ctx.fillStyle = "#70f9d2";
+      ctx.fillRect(p.x, p.y, 4, 4);
+    });
+
+    ctx.globalAlpha = 1;
+
+    if (g.flash > 0) {
+      ctx.fillStyle = "rgba(83,234,255," + (g.flash * .3) + ")";
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+}
+
+/* PAUSE AND RESUME */
+
+function pauseGame() {
+  if (!game || game.ended) return;
+
+  if (game.paused) {
+    resumeGame();
+    return;
+  }
+
+  game.paused = true;
+  stopLoop();
+
+  showModal(
+    "MISSION PAUSED",
+    "Your interferometer simulation is safely paused.",
+    [
+      ["RESUME", "primary", resumeGame],
+      ["RESTART", "secondary", restartLevel],
+      ["EXIT MISSION", "secondary", showLevels]
+    ]
+  );
+}
+
+function resumeGame() {
+  hideModal();
+
+  if (!game || game.ended) return;
+
+  game.paused = false;
+
+  lastFrame = performance.now();
+
+  stopLoop();
+  raf = requestAnimationFrame(loop);
+}
+
+function restartLevel() {
+  hideModal();
+  startLevel(currentLevel);
+}
+
+/* END GAME */
+
+function endGame(won, reason = "") {
+  if (!game || game.ended) return;
+
+  game.ended = true;
+  game.running = false;
+  game.won = won;
+
+  stopLoop();
+
+  if (won) {
+    unlocked = Math.max(
+      unlocked,
+      Math.min(levels.length, currentLevel + 2)
+    );
+
+    showModal(
+      "RIPPLE CANCELLED",
+      `Mission ${currentLevel + 1} completed! All required destructive ripples were cancelled.`,
+      [
+        ...(currentLevel < levels.length - 1
+          ? [[
+              "NEXT LEVEL",
+              "primary",
+              () => {
+                // Close popup before changing the level
+                hideModal();
+
+                // Start the next level
+                startLevel(currentLevel + 1);
+              }
+            ]]
+          : []),
+
+        ["LEVEL SELECT", "secondary", showLevels],
+        ["HOME", "secondary", showHome]
+      ]
+    );
+
+  } else {
+    showModal(
+      "MISSION FAILED",
+      reason || "The containment system has failed.",
+      [
+        ["TRY AGAIN", "primary", restartLevel],
+        ["LEVEL SELECT", "secondary", showLevels],
+        ["HOME", "secondary", showHome]
+      ]
+    );
+  }
+}
+
+/* MODAL */
+
+function showModal(title, message, buttons) {
+  const modal = $("modal");
+
+  $("modalTitle").textContent = title;
+  $("modalText").textContent = message;
+
+  const area = $("modalButtons");
+  area.innerHTML = "";
+
+  buttons.forEach(([label, style, action]) => {
+    const b = document.createElement("button");
+
+    b.className = "btn " + style;
+    b.textContent = label;
+
+    b.addEventListener("click", action);
+
+    area.appendChild(b);
+  });
+
+  modal.classList.add("show");
+}
+
+function hideModal() {
+  const modal = $("modal");
+
+  modal.classList.remove("show");
+
+  // Clear old modal buttons and handlers
+  $("modalButtons").innerHTML = "";
+}
+
+/* MOUSE CONTROLS */
+
+function pointerPosition(e) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x:(e.clientX - rect.left) * canvas.width / rect.width,
+    y:(e.clientY - rect.top) * canvas.height / rect.height
+  };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (!game || game.paused || game.ended) return;
+
+  const p = pointerPosition(e);
+
+  if (Math.abs(p.x - game.splitterX) < 65) {
+    dragging = true;
+    canvas.setPointerCapture(e.pointerId);
+  } else {
+    game.splitterX = clamp(p.x, 90, 870);
+  }
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!dragging || !game || game.paused || game.ended) return;
+
+  game.splitterX = clamp(pointerPosition(e).x, 90, 870);
+});
+
+canvas.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
+/* KEYBOARD CONTROLS */
+
+window.addEventListener("keydown", e => {
+  if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+    e.preventDefault();
+  }
+
+  if (e.code === "Escape") {
+    if (game && !game.ended) pauseGame();
+    return;
+  }
+
+  if (e.code === "Space") {
+    stabilize();
+    return;
+  }
+
+  if (e.code === "KeyQ" && !e.repeat) {
+    adjustPhase(-1);
+  }
+
+  if (e.code === "KeyE" && !e.repeat) {
+    adjustPhase(1);
+  }
+
+  keys[e.code] = true;
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
+
+window.addEventListener("blur", () => {
+  keys = {};
+  dragging = false;
+
+  if (game && !game.paused && !game.ended) {
+    pauseGame();
+  }
+});
+
+/* SETTINGS */
+
+$("effectsToggle").addEventListener("change", e => {
+  effects = e.target.checked;
+});
+
+$("hintsToggle").addEventListener("change", () => {
+  if (game) updateHUD();
+});
+
+/* INITIALIZE */
+
+renderLevels();
+
+</script>
 </body>
 </html>
+```
